@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salro Manual — Brasileiro no Japão</title>
+<meta name="description" content="O Manual do Brasileiro no Japão em formato de app: leia por momentos da jornada, marque checklists, consulte o glossário e busque no livro inteiro.">
+<meta name="theme-color" content="#091835">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salro Manual">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== Primeira abertura (onboarding) ===== -->
+<div id="onboarding" class="overlay" hidden>
+  <div class="ob-card">
+    <div class="ob-step" id="ob-step-1">
+      <div class="tree-mark" aria-hidden="true"></div>
+      <h1>Salro Manual</h1>
+      <p class="ob-sub">Brasileiro no Japão</p>
+      <p>O manual de quem já viveu a mudança, em formato de app: a experiência real de praticamente 5 anos morando e trabalhando no Japão, organizada para você consultar na hora em que precisar.</p>
+      <h2 class="ob-q">Em que momento você está?</h2>
+      <div id="ob-moments" class="ob-moments"></div>
+      <button type="button" class="btn ghost" id="ob-skip">Agora não</button>
+    </div>
+    <div class="ob-step" id="ob-step-2" hidden>
+      <h2>Quem fez este manual</h2>
+      <div id="ob-about"></div>
+      <button type="button" class="btn primary" id="ob-next-2">Continuar</button>
+    </div>
+    <div class="ob-step" id="ob-step-3" hidden>
+      <h2>Como usar</h2>
+      <div class="how-cards">
+        <div class="how-card"><span class="how-ico" aria-hidden="true">📖</span><div><strong>Leia por momentos</strong><p>O livro é organizado pela sua jornada: cada momento mostra os capítulos certos para aquela fase.</p></div></div>
+        <div class="how-card"><span class="how-ico" aria-hidden="true">✅</span><div><strong>Marque os checklists</strong><p>Procedimento no Japão é sequência de passos. Marque cada um quando fizer — fica salvo.</p></div></div>
+        <div class="how-card"><span class="how-ico" aria-hidden="true">🔍</span><div><strong>Busque qualquer palavra</strong><p>Apareceu um termo japonês que você não conhece? Busque no livro inteiro ou consulte o 📚 Glossário.</p></div></div>
+      </div>
+      <button type="button" class="btn primary" id="ob-start">Começar</button>
+    </div>
+  </div>
+</div>
+
+<header id="topbar">
+  <div class="tree-mark small" aria-hidden="true"></div>
+  <div class="top-titles">
+    <span class="top-name">Salro Manual</span>
+    <span class="top-sub">Brasileiro no Japão</span>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Início -->
+  <section class="view" data-view="home">
+    <div class="card moment-card">
+      <p class="card-label">Onde você está?</p>
+      <p class="moment-name" id="home-moment-name">—</p>
+      <button type="button" class="btn small ghost" id="home-change-moment">Trocar o momento</button>
+    </div>
+    <div class="card" id="home-continue-card" hidden>
+      <p class="card-label">Continue de onde parou</p>
+      <p class="continue-title" id="home-continue-title"></p>
+      <button type="button" class="btn primary" id="home-continue-btn">Continuar lendo</button>
+    </div>
+    <div class="card">
+      <p class="card-label">Seu progresso no livro</p>
+      <div class="progress-track" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" id="home-progress-track"><div class="progress-fill" id="home-progress-fill"></div></div>
+      <p class="progress-text" id="home-progress-text">0% lido</p>
+    </div>
+    <div class="shortcut-grid" role="navigation" aria-label="Atalhos">
+      <button type="button" class="shortcut" data-goto="search"><span aria-hidden="true">🔍</span>Buscar</button>
+      <button type="button" class="shortcut" data-goto="checklists"><span aria-hidden="true">✅</span>Checklists</button>
+      <button type="button" class="shortcut" data-goto="glossary"><span aria-hidden="true">📚</span>Glossário</button>
+      <button type="button" class="shortcut" data-goto="favorites"><span aria-hidden="true">⭐</span>Favoritos</button>
+      <button type="button" class="shortcut wide" data-goto="folha"><span aria-hidden="true">✈️</span>A folha do avião — para reler quando bater o desânimo</button>
+    </div>
+    <h2 class="view-h" id="home-moment-h">Capítulos do seu momento</h2>
+    <div id="home-chapters"></div>
+    <p class="app-footer" id="app-footer"></p>
+  </section>
+
+  <!-- Capítulos -->
+  <section class="view" data-view="chapters" hidden>
+    <h2 class="view-h">Ler por momentos</h2>
+    <p class="view-intro">O livro inteiro, organizado pela jornada. Quem procura pelo número do capítulo encontra no sumário completo, no fim desta tela.</p>
+    <div id="moments-list"></div>
+    <h2 class="view-h">O livro — sumário completo</h2>
+    <div id="book-list"></div>
+  </section>
+
+  <!-- Leitura -->
+  <section class="view" data-view="reader" hidden>
+    <button type="button" class="btn small ghost back-btn" id="reader-back">‹ Voltar</button>
+    <h2 class="reader-title" id="reader-title"></h2>
+    <div class="progress-track slim"><div class="progress-fill" id="reader-progress-fill"></div></div>
+    <p class="progress-text" id="reader-progress-text"></p>
+    <div id="reader-body"></div>
+    <div id="reader-extra"></div>
+  </section>
+
+  <!-- Checklists -->
+  <section class="view" data-view="checklists" hidden>
+    <h2 class="view-h">Checklists</h2>
+    <p class="view-intro">As listas oficiais do livro, para conferir com o dedo, item por item. Toque na caixinha ou no texto para marcar.</p>
+    <div id="checklists-list"></div>
+  </section>
+  <section class="view" data-view="checklist" hidden>
+    <button type="button" class="btn small ghost back-btn" data-goto="checklists">‹ Voltar</button>
+    <h2 class="reader-title" id="checklist-title"></h2>
+    <p class="progress-text" id="checklist-progress"></p>
+    <div id="checklist-items"></div>
+    <button type="button" class="btn danger-ghost" id="checklist-reset">Recomeçar esta lista</button>
+  </section>
+
+  <!-- Glossário -->
+  <section class="view" data-view="glossary" hidden>
+    <h2 class="view-h">Glossário</h2>
+    <p class="view-intro">As palavras do livro, explicadas em português simples. Busque pelo termo, pela leitura ou pela palavra em português.</p>
+    <label class="search-box">
+      <span class="sr-only">Buscar no glossário</span>
+      <input type="search" id="glossary-input" placeholder="Ex.: juminzei, 保険, imposto…" autocomplete="off">
+    </label>
+    <div id="glossary-family"></div>
+    <div id="glossary-list"></div>
+  </section>
+
+  <!-- Busca -->
+  <section class="view" data-view="search" hidden>
+    <h2 class="view-h">Buscar no livro</h2>
+    <label class="search-box">
+      <span class="sr-only">Buscar no livro inteiro</span>
+      <input type="search" id="search-input" placeholder="Ex.: imposto do segundo ano…" autocomplete="off">
+    </label>
+    <p class="view-intro" id="search-note"></p>
+    <div id="search-results"></div>
+  </section>
+
+  <!-- Favoritos -->
+  <section class="view" data-view="favorites" hidden>
+    <h2 class="view-h">Favoritos</h2>
+    <p class="view-intro">As partes do livro e os termos que você marcou com ⭐ — os seus atalhos pessoais.</p>
+    <div id="favorites-list"></div>
+  </section>
+
+  <!-- Folha do avião -->
+  <section class="view folha-view" data-view="folha" hidden>
+    <button type="button" class="btn small ghost back-btn" data-goto="home">‹ Voltar</button>
+    <div id="folha-body"></div>
+  </section>
+
+  <!-- Quem fez -->
+  <section class="view" data-view="about" hidden>
+    <button type="button" class="btn small ghost back-btn" data-goto="more">‹ Voltar</button>
+    <h2 class="view-h">Quem fez este manual</h2>
+    <div id="about-body"></div>
+  </section>
+
+  <!-- Ajustes -->
+  <section class="view" data-view="settings" hidden>
+    <button type="button" class="btn small ghost back-btn" data-goto="more">‹ Voltar</button>
+    <h2 class="view-h">Ajustes</h2>
+
+    <div class="card">
+      <p class="card-label">Seu momento na jornada</p>
+      <div id="settings-moments" class="radio-list"></div>
+    </div>
+
+    <div class="card">
+      <p class="card-label">Letra da leitura</p>
+      <div class="seg" role="group" aria-label="Tamanho da letra da leitura">
+        <button type="button" data-font="small">Pequena</button>
+        <button type="button" data-font="normal">Normal</button>
+        <button type="button" data-font="large">Grande</button>
+      </div>
+    </div>
+
+    <div class="card" id="unlock-card">
+      <p class="card-label">Conteúdo completo</p>
+      <div id="unlock-locked">
+        <p>Você está vendo a amostra grátis: o Capítulo 1, a checklist “Antes de embarcar” e parte do glossário. Para liberar o livro inteiro, digite o código pessoal que você recebeu na compra.</p>
+        <label class="field"><span>Código pessoal</span>
+          <input type="text" id="unlock-input" placeholder="Digite o código" autocomplete="off" autocapitalize="characters">
+        </label>
+        <button type="button" class="btn primary" id="unlock-btn">Liberar conteúdo</button>
+        <p class="msg" id="unlock-msg" role="status"></p>
+      </div>
+      <div id="unlock-open" hidden>
+        <p>✓ Conteúdo completo liberado neste aparelho. Boa leitura!</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card-label">☁️ Nuvem (Google Drive)</p>
+      <p>Com a nuvem ligada, seu progresso, seus checklists e seus favoritos ficam guardados também fora do aparelho e voltam se você trocar de celular. A sincronização é automática.</p>
+      <label class="field"><span>Link da ponte</span>
+        <input type="url" id="conn-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      </label>
+      <label class="field"><span>Chave</span>
+        <input type="text" id="conn-key" placeholder="Chave da ponte" autocomplete="off">
+      </label>
+      <div class="btn-row">
+        <button type="button" class="btn" id="conn-save">Salvar</button>
+        <button type="button" class="btn" id="conn-push">Enviar agora</button>
+        <button type="button" class="btn" id="conn-pull">Baixar agora</button>
+      </div>
+      <p class="msg" id="conn-status" role="status">Nuvem não configurada.</p>
+    </div>
+
+    <div class="card">
+      <p class="card-label">Sobre</p>
+      <button type="button" class="btn ghost block" data-goto="about">Quem fez este manual</button>
+      <p class="version-line" id="settings-versions"></p>
+    </div>
+  </section>
+
+  <!-- Mais -->
+  <section class="view" data-view="more" hidden>
+    <h2 class="view-h">Mais</h2>
+    <div class="menu-list">
+      <button type="button" class="menu-item" data-goto="search"><span aria-hidden="true">🔍</span> Buscar no livro</button>
+      <button type="button" class="menu-item" data-goto="favorites"><span aria-hidden="true">⭐</span> Favoritos</button>
+      <button type="button" class="menu-item" data-goto="folha"><span aria-hidden="true">✈️</span> A folha do avião</button>
+      <button type="button" class="menu-item" data-goto="about"><span aria-hidden="true">🌳</span> Quem fez este manual</button>
+      <button type="button" class="menu-item" data-goto="settings"><span aria-hidden="true">⚙️</span> Ajustes</button>
+    </div>
+    <p class="app-footer" id="more-footer"></p>
+  </section>
+</main>
+
+<nav id="tabbar" aria-label="Navegação principal">
+  <button type="button" data-tab="home" aria-label="Início"><span aria-hidden="true">🏠</span>Início</button>
+  <button type="button" data-tab="chapters" aria-label="Capítulos"><span aria-hidden="true">📖</span>Capítulos</button>
+  <button type="button" data-tab="checklists" aria-label="Checklists"><span aria-hidden="true">✅</span>Checklists</button>
+  <button type="button" data-tab="glossary" aria-label="Glossário"><span aria-hidden="true">📚</span>Glossário</button>
+  <button type="button" data-tab="more" aria-label="Mais"><span aria-hidden="true">☰</span>Mais</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
