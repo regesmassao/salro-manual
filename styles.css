@@ -124,8 +124,10 @@ body{
 }
 .fav-btn.on{color:#ffd34d;border-color:var(--copper)}
 .reader-body{font-size:16.5px;line-height:1.65}
-body.font-small .reader-body{font-size:15px}
-body.font-large .reader-body{font-size:18.5px}
+body.font-small .reader-body{font-size:14px}
+body.font-large .reader-body{font-size:20.5px}
+body.font-small .reader-section h3{font-size:16px}
+body.font-large .reader-section h3{font-size:22px}
 .reader-body p{margin:0 0 12px}
 .reader-body ul,.reader-body ol{margin:0 0 12px;padding-left:22px}
 .reader-body li{margin:0 0 6px}
