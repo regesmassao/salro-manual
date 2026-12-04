@@ -4,11 +4,12 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
 const LS_DIRTY = 'sm-dirty';
+const LS_TERMS = 'sm-terms-ack'; // aviso de Termos visto neste aparelho (local, não sincroniza)
 
 const MOMENTS = [
   { id: 'brasil',  name: 'Ainda no Brasil — planejando',        chapters: [1, 10, 11] },
@@ -131,6 +132,11 @@ function changed() {
   updateConnStatus();
 }
 function isDirty() { try { return localStorage.getItem(LS_DIRTY) === '1'; } catch (e) { return false; } }
+/* Aviso de Termos de Uso: aparece na tela inicial só até a pessoa tocar em
+   "Entendi" neste aparelho. "Ler os Termos" NÃO marca como visto. */
+function termsAcked() { try { return localStorage.getItem(LS_TERMS) === '1'; } catch (e) { return true; } }
+function ackTerms() { try { localStorage.setItem(LS_TERMS, '1'); } catch (e) {} updateTermsNotice(); }
+function updateTermsNotice() { const el = $('#terms-notice'); if (el) el.hidden = termsAcked(); }
 function schedulePush() {
   if (!connReady()) return;
   if (syncState.timer) clearTimeout(syncState.timer);
@@ -297,6 +303,7 @@ function renderHome() {
   list.innerHTML = ns.map((n) => { const ch = chapterByN(n); return ch ? chapterRowHtml(ch) : ''; }).join('');
   wireChapterRows(list);
   $('#app-footer').textContent = footerText();
+  updateTermsNotice();
 }
 
 /* ================= Capítulos (momentos + sumário) ================= */
@@ -705,6 +712,7 @@ function initEvents() {
   });
   $('#conn-push').addEventListener('click', () => { if (connReady()) { toast('Enviando…'); syncPush(); } else toast('Preencha o link e a chave da ponte.'); });
   $('#conn-pull').addEventListener('click', () => { if (connReady()) { toast('Baixando…'); syncPull(true); } else toast('Preencha o link e a chave da ponte.'); });
+  $('#terms-ok-btn').addEventListener('click', ackTerms);
   $('#ob-skip').addEventListener('click', () => obGoStep(2));
   $('#ob-next-2').addEventListener('click', () => obGoStep(3));
   $('#ob-start').addEventListener('click', finishOnboarding);
