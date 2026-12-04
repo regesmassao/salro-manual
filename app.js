@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -24,6 +24,26 @@ const ABOUT_HTML = [
   '<p>Nada aqui é teoria copiada da internet. Cada capítulo nasceu de uma experiência real: o dinheiro que acabou antes do primeiro salário, o imposto que chegou um ano depois, o holerite lido linha a linha até fazer sentido. O que ele aprendeu errando e acertando virou este livro — para você não precisar pagar o mesmo preço para aprender.</p>',
   '<p><strong>O compromisso deste manual:</strong> contar a experiência como ela foi, com valores e situações reais da época em que aconteceram, e dizer o óbvio — nenhum termo japonês fica sem explicação.</p>',
   '<p><strong>O que este manual não é:</strong> ele não substitui advogado, contador, a prefeitura ou qualquer órgão oficial. Procedimentos e regras mudam com o tempo; antes de decidir algo importante, confirme sempre na fonte oficial. A experiência mostra o caminho — a regra vigente quem diz é a fonte.</p>'
+].join('');
+
+const TERMS_HTML = [
+  '<p>Estes são os termos de uso do <strong>Salro Manual — Brasileiro no Japão</strong>. Eles explicam, em linguagem simples, o que este app é, o que ele não é e como funciona o seu acesso. Leia com calma: é curto.</p>',
+  '<h3>O que é o Salro Manual</h3>',
+  '<p>O Salro Manual — Brasileiro no Japão é um guia digital em formato de aplicativo. Ele reúne a experiência real de um brasileiro que mora e trabalha no Japão: o que ele viveu e o que aprendeu errando e acertando, organizado para você consultar na hora em que precisar. É um conteúdo informativo e educativo — um relato de experiência, feito para ajudar quem está planejando a mudança ou já chegou ao Japão.</p>',
+  '<h3>O que ele não é</h3>',
+  '<p>Este manual <strong>não</strong> é consultoria jurídica, de imigração, contábil ou trabalhista. Ele não substitui advogado, contador, despachante, a prefeitura, a imigração ou qualquer outro órgão oficial. Cada situação tem detalhes próprios, e só um profissional ou o órgão responsável pode analisar o seu caso concreto. Use o manual para entender o caminho — e confirme qualquer decisão importante na fonte oficial ou com um profissional.</p>',
+  '<h3>Valores, prazos e procedimentos mudam</h3>',
+  '<p>Os valores, prazos, taxas e procedimentos citados no livro são os da época em que foram vividos pelo autor. Leis mudam, valores são reajustados e procedimentos são atualizados com o tempo. Antes de pagar, assinar ou decidir qualquer coisa com base no livro, confirme a informação atual no site ou no balcão do órgão oficial responsável.</p>',
+  '<h3>Seu acesso</h3>',
+  '<p>O acesso ao conteúdo completo é <strong>pessoal e intransferível</strong>: ele é liberado pelo código pessoal que você recebe na compra, feita nas plataformas oficiais (Kiwify ou Hotmart). Não compartilhe o seu código — ele é a sua chave de acesso. As atualizações de conteúdo do livro estão incluídas: quando o livro for atualizado, a nova versão aparece no app, sem custo extra.</p>',
+  '<h3>Reembolso</h3>',
+  '<p>Se você se arrepender da compra, você tem <strong>7 (sete) dias corridos</strong>, contados da data da compra, para pedir o reembolso — é o prazo que o Código de Defesa do Consumidor garante para compras feitas pela internet. O pedido é feito na própria plataforma onde você comprou (Kiwify ou Hotmart), pelo canal de atendimento dela, e o valor é devolvido pela plataforma.</p>',
+  '<h3>Conteúdo protegido</h3>',
+  '<p>Todo o conteúdo deste app — textos, checklists, glossário e a organização do material — é protegido por direitos autorais. Você pode ler e usar para a sua própria jornada, quantas vezes quiser. Não é permitido copiar, reproduzir, revender ou redistribuir o conteúdo, no todo ou em parte, por qualquer meio.</p>',
+  '<h3>Fale com a gente</h3>',
+  '<p>Dúvida, problema ou sugestão: fale pelo canal de atendimento da plataforma onde você comprou, ou pelo Instagram <strong>@regesmassao</strong>.</p>',
+  '<p>Ao usar este app, você concorda com estes termos.</p>',
+  '<p><em>Última atualização: 4 de dezembro de 2026.</em></p>'
 ].join('');
 
 /* ================= Estado ================= */
@@ -218,7 +238,7 @@ function showView(name, push) {
   $all('.view').forEach((v) => { v.hidden = v.getAttribute('data-view') !== name; });
   $all('#tabbar button').forEach((b) => {
     const t = b.getAttribute('data-tab');
-    b.classList.toggle('active', t === name || (t === 'more' && ['search', 'favorites', 'folha', 'about', 'settings'].indexOf(name) >= 0) || (t === 'chapters' && name === 'reader') || (t === 'checklists' && name === 'checklist'));
+    b.classList.toggle('active', t === name || (t === 'more' && ['search', 'favorites', 'folha', 'about', 'terms', 'settings'].indexOf(name) >= 0) || (t === 'chapters' && name === 'reader') || (t === 'checklists' && name === 'checklist'));
   });
   window.scrollTo(0, 0);
   if (name === 'home') renderHome();
@@ -629,6 +649,7 @@ async function loadContent() {
 }
 function initStatic() {
   $('#about-body').innerHTML = ABOUT_HTML;
+  $('#terms-body').innerHTML = TERMS_HTML;
   $('#more-footer').textContent = footerText();
   $('#app-footer').textContent = footerText();
 }
