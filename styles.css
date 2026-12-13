@@ -37,6 +37,10 @@ body{
 .top-titles{display:flex;flex-direction:column;line-height:1.15}
 .top-name{font-weight:700;font-size:17px;color:var(--cream)}
 .top-sub{font-size:12px;color:var(--muted)}
+.sync-pill{margin-left:auto;flex:none;font-size:11px;font-weight:600;color:var(--cream);
+  border:1px solid var(--card-line);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.sync-pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.55)}
+.sync-pill.off{color:var(--muted)}
 
 /* Marca: árvore Salro (SVG inline via background) */
 .tree-mark{

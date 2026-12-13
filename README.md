@@ -9,8 +9,8 @@ página especial.
 
 ## Versões
 
-- App: **v1.0.0** (rodapé da tela inicial mostra app + conteúdo)
-- Conteúdo do livro: **v1.0** (`content/book.json`, gerado dos capítulos
+- App: **v1.0.6** (rodapé da tela inicial mostra app + conteúdo)
+- Conteúdo do livro: **v1.2** (`content/book.json`, gerado dos capítulos
   aprovados do livro — a fonte da verdade é o livro, nunca o app)
 
 ## Como o conteúdo é gerado
@@ -30,7 +30,8 @@ nova versão de conteúdo, sem versão nova do app.
 ## Nuvem (ponte Salro)
 
 Os dados do usuário (progresso, checklists, favoritos) sincronizam por
-uma ponte Apps Script/Drive no padrão Salro. O script da ponte e o guia
+uma ponte Apps Script/Drive no padrão Salro. O destrave do conteúdo
+completo é local por aparelho e nunca viaja pela nuvem. O script da ponte e o guia
 de ativação ficam **fora** deste repositório (`ponte-manual.gs` e
 `nuvem-manual-script-e-guia.md`, na pasta de trabalho) — a chave da ponte
 nunca entra no código público; ela é colada nos Ajustes de cada aparelho.
