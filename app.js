@@ -1,15 +1,16 @@
-/* Salro Manual — Brasileiro no Japão · v1.0.0
+/* Salro Manual — Brasileiro no Japão · v1.0.6
    PWA de leitura do Manual do Brasileiro no Japão.
    Conteúdo: content/book.json (versionado, separado do código).
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.6';
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
 const LS_DIRTY = 'sm-dirty';
 const LS_TERMS = 'sm-terms-ack'; // aviso de Termos visto neste aparelho (local, não sincroniza)
+const LS_LAST_SYNC = 'sm-last-sync'; // hora da última sincronização confirmada (selo)
 
 const MOMENTS = [
   { id: 'brasil',  name: 'Ainda no Brasil — planejando',        chapters: [1, 10, 11] },
@@ -55,7 +56,8 @@ let currentView = 'home';
 let currentChapter = null;   // objeto do capítulo aberto no leitor
 let currentChecklist = null; // id da checklist aberta
 let viewStack = [];
-const syncState = { busy: false, remoteAt: null, lastPullAt: 0, lastSyncAt: 0, timer: null };
+const syncState = { busy: false, failed: false, remoteAt: null, lastPullAt: 0,
+  lastSyncAt: Number((function(){ try { return localStorage.getItem(LS_LAST_SYNC); } catch(e){ return 0; } })() || 0), timer: null };
 
 function defaultUser() {
   return { v: 1, moment: null, fontSize: 'normal', unlocked: false, onboarded: false,
@@ -159,7 +161,9 @@ function mergeUserData(a, b) {
   });
   const bNewer = (b.updatedAt || 0) >= (a.updatedAt || 0);
   if (bNewer) { if (b.moment) out.moment = b.moment; if (b.fontSize) out.fontSize = b.fontSize; }
-  out.unlocked = !!(a.unlocked || b.unlocked);
+  /* Destrave é LOCAL por aparelho (decisão pendente do Reges, 2026-12-13):
+     nunca viaja — o que vier da nuvem é ignorado, vale só o deste aparelho. */
+  out.unlocked = !!a.unlocked;
   out.onboarded = !!(a.onboarded || b.onboarded);
   const la = a.lastRead, lb = b.lastRead;
   out.lastRead = (lb && (!la || (lb.ts || 0) > (la.ts || 0))) ? lb : la;
@@ -173,35 +177,61 @@ async function bridgeRead() {
   if (!data || data.ok !== true) throw new Error('ponte');
   return data; // {ok, exists, updatedAt, data}
 }
+/* Envelope que viaja pra nuvem: cópia SEM o destrave (local por aparelho). */
+function cloudPayload() {
+  const p = JSON.parse(JSON.stringify(user));
+  delete p.unlocked;
+  return p;
+}
 async function bridgeWrite(payload) {
   const url = conn.url + (conn.url.indexOf('?') >= 0 ? '&' : '?') + 'key=' + encodeURIComponent(conn.key) + '&action=write';
   const res = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
-  try { return await res.json(); } catch (e) { return { ok: true }; }
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* confirmação vem da releitura */ }
+  if (data && data.ok !== true) throw new Error('ponte');
+  return data || { ok: true };
+}
+function markSynced() {
+  syncState.lastSyncAt = Date.now();
+  syncState.failed = false;
+  try { localStorage.setItem(LS_LAST_SYNC, String(syncState.lastSyncAt)); } catch (e) {}
 }
 async function syncPush() {
-  if (!connReady() || syncState.busy) return;
+  if (!connReady()) return;
+  if (syncState.busy) { schedulePush(); return; } // tenta de novo ao liberar
   syncState.busy = true;
+  updateConnStatus();
+  let again = false;
   try {
-    const remote = await bridgeRead();
+    const remote = await bridgeRead(); // releitura antes de enviar (nunca sobrescreve nuvem maior)
     if (remote.exists && remote.data && remote.updatedAt !== syncState.remoteAt) {
       user = mergeUserData(user, remote.data);
       saveUser(false);
     }
-    await bridgeWrite(user);
+    const sentAt = user.updatedAt || 0;
+    await bridgeWrite(cloudPayload());
     const confirm = await bridgeRead(); // confirma pela leitura fresca (regra da casa)
     if (confirm.exists) {
       syncState.remoteAt = confirm.updatedAt;
       user = mergeUserData(user, confirm.data);
       saveUser(false);
     }
-    try { localStorage.removeItem(LS_DIRTY); } catch (e) {}
-    syncState.lastSyncAt = Date.now();
+    markSynced();
+    if ((user.updatedAt || 0) === sentAt) {
+      try { localStorage.removeItem(LS_DIRTY); } catch (e) {}
+    } else {
+      again = true; // mudou durante o envio: continua pendente e reenvia
+    }
     applyUserToUI();
   } catch (e) {
-    /* fica marcado como pendente; tenta de novo na próxima abertura/volta */
+    syncState.failed = true;
+    /* fica marcado como pendente; tenta de novo em 30s e na próxima abertura/volta */
+    if (syncState.timer) clearTimeout(syncState.timer);
+    syncState.timer = setTimeout(() => { if (isDirty()) syncPush(); }, 30000);
   }
   syncState.busy = false;
   updateConnStatus();
+  if (again) schedulePush();
 }
 async function syncPull(force) {
   if (!connReady() || syncState.busy) return;
@@ -209,31 +239,51 @@ async function syncPull(force) {
   if (!force && now - syncState.lastPullAt < 60000) return;
   syncState.lastPullAt = now;
   syncState.busy = true;
+  updateConnStatus();
+  let seedCloud = false;
   try {
     const remote = await bridgeRead();
     if (remote.exists && remote.data) {
       syncState.remoteAt = remote.updatedAt;
       user = mergeUserData(user, remote.data);
       saveUser(false);
+      markSynced();
       applyUserToUI();
+    } else if (!remote.exists) {
+      seedCloud = true; // nuvem vazia (1ª ativação): sobe o que este aparelho já tem
     }
-  } catch (e) {}
+  } catch (e) { syncState.failed = true; syncState.lastPullAt = 0; }
   syncState.busy = false;
   updateConnStatus();
+  if (seedCloud) { try { localStorage.setItem(LS_DIRTY, '1'); } catch (e) {} syncPush(); }
 }
 function updateConnStatus() {
   const el = $('#conn-status');
-  if (!el) return;
-  if (!connReady()) { el.textContent = 'Nuvem não configurada.'; el.className = 'msg'; return; }
-  if (isDirty()) { el.textContent = 'Alterações aguardando envio.'; el.className = 'msg'; return; }
-  if (syncState.lastSyncAt) {
-    const d = new Date(syncState.lastSyncAt);
-    el.textContent = 'Sincronizado às ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '.';
-    el.className = 'msg ok';
-    return;
+  const pill = $('#sync-pill');
+  const hhmm = syncState.lastSyncAt
+    ? String(new Date(syncState.lastSyncAt).getHours()).padStart(2, '0') + ':' + String(new Date(syncState.lastSyncAt).getMinutes()).padStart(2, '0')
+    : '';
+  let pillText, pillClass, msg, msgClass;
+  if (!connReady()) {
+    pillText = '☁️ nuvem não ligada'; pillClass = 'sync-pill off';
+    msg = 'Nuvem não configurada.'; msgClass = 'msg';
+  } else if (syncState.busy) {
+    pillText = '☁️ sincronizando…'; pillClass = 'sync-pill busy';
+    msg = 'Sincronizando…'; msgClass = 'msg';
+  } else if (isDirty()) {
+    pillText = syncState.failed ? '⚠️ pendente — tento de novo' : '☁️ pendente — enviando já já';
+    pillClass = 'sync-pill warn';
+    msg = syncState.failed ? 'Alterações aguardando envio (sem conexão com a ponte — tento de novo sozinho).' : 'Alterações aguardando envio.';
+    msgClass = 'msg';
+  } else if (hhmm) {
+    pillText = '☁️ sincronizado · ' + hhmm; pillClass = 'sync-pill ok';
+    msg = 'Sincronizado às ' + hhmm + '.'; msgClass = 'msg ok';
+  } else {
+    pillText = '☁️ nuvem ligada'; pillClass = 'sync-pill ok';
+    msg = 'Nuvem configurada.'; msgClass = 'msg';
   }
-  el.textContent = 'Nuvem configurada.';
-  el.className = 'msg';
+  if (pill) { pill.textContent = pillText; pill.className = pillClass; }
+  if (el) { el.textContent = msg; el.className = msgClass; }
 }
 
 /* ================= Navegação ================= */
@@ -367,7 +417,7 @@ function openChapter(n, opts) {
       if (opts.query) highlightIn(target, opts.query);
       if (opts.secId !== (ch.sections[0] || {}).id) {
         user.lastRead = { ch: ch.id, sec: opts.secId, ts: Date.now() };
-        saveUser(true);
+        changed();
       }
     }
   }
@@ -692,7 +742,7 @@ function initEvents() {
     const msg = $('#unlock-msg');
     if (codeHash(code) === UNLOCK_HASH) {
       user.unlocked = true;
-      changed();
+      saveUser(false); // destrave é local: não marca pendência nem viaja pra nuvem
       searchIndex = null;
       msg.textContent = '';
       renderSettings();
@@ -723,6 +773,9 @@ function initEvents() {
     } else if (document.visibilityState === 'hidden') {
       if (connReady() && isDirty()) syncPush();
     }
+  });
+  window.addEventListener('online', () => {
+    if (connReady() && isDirty()) syncPush();
   });
   window.addEventListener('focus', () => {
     if (!connReady()) return;
