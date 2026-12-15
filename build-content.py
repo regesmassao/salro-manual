@@ -13,8 +13,8 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 SOURCE = Path.home() / "workspace/goals/novas-fontes-de-renda-online/files/manual-completo-revisado.md"
 OUTPUT = BASE / "content" / "book.json"
-CONTENT_VERSION = "1.0"
-UPDATED_AT = "2026-12-03"
+CONTENT_VERSION = "1.3"
+UPDATED_AT = "2026-12-15"
 
 MOMENTS = {
     1: ["brasil"], 2: ["cheguei"], 3: ["cheguei"], 4: ["emprego"],

@@ -10,7 +10,7 @@ página especial.
 ## Versões
 
 - App: **v1.0.6** (rodapé da tela inicial mostra app + conteúdo)
-- Conteúdo do livro: **v1.2** (`content/book.json`, gerado dos capítulos
+- Conteúdo do livro: **v1.3** (`content/book.json`, gerado dos capítulos
   aprovados do livro — a fonte da verdade é o livro, nunca o app)
 
 ## Como o conteúdo é gerado

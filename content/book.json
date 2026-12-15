@@ -1,6 +1,6 @@
 {
-  "contentVersion": "1.2",
-  "updatedAt": "2026-12-09",
+  "contentVersion": "1.3",
+  "updatedAt": "2026-12-15",
   "chapters": [
     {
       "n": 1,
@@ -75,7 +75,7 @@
         {
           "id": "cap2-s6",
           "heading": "Hanko: o carimbo pessoal",
-          "html": "<p>O hanko é o carimbo com o seu nome, usado no lugar da assinatura em parte dos documentos no Japão. Você não precisa dele para tudo — há bancos, como o Yucho, que aceitam assinatura — mas ele aparece em contratos e procedimentos formais, e providenciar o seu nos primeiros dias evita correr atrás de uma loja de carimbos na véspera de assinar um contrato. A exigência varia conforme o banco e o procedimento: trate o hanko como um item da lista de chegada, não como uma urgência do primeiro dia.</p>"
+          "html": "<p>O hanko é o carimbo com o seu nome, usado no lugar da assinatura em parte dos documentos no Japão. Você não precisa dele para tudo — há bancos, como o Yucho, que aceitam assinatura — mas ele aparece em contratos e procedimentos formais, e providenciar o seu nos primeiros dias evita correr atrás de uma loja de carimbos na véspera de assinar um contrato. A exigência varia conforme o banco e o procedimento: trate o hanko como um item da lista de chegada, não como uma urgência do primeiro dia.</p><p>E aqui está o ponto que muita gente descobre tarde: <strong>não basta fazer o hanko na loja. Depois de pronto, ele precisa ser registrado na prefeitura</strong> — esse registro se chama inkan tōroku (o registro oficial do seu carimbo na prefeitura da cidade onde você mora). Sem esse registro, o carimbo é só um pedaço de madeira ou borracha com o seu nome: como assinatura oficial, ele não tem valor nenhum. É o registro na prefeitura que transforma o carimbo na sua assinatura reconhecida no Japão.</p><p>Na prática existem dois usos. O hanko comum, chamado de mitome-in (o carimbo do dia a dia, sem registro), serve para coisas simples, como receber encomenda e assinar papel de rotina. Já o hanko registrado, chamado de jitsu-in (o carimbo registrado na prefeitura, o oficial), é o que vale nos atos importantes — contrato de aluguel, compra de carro, documentos formais. E quando um órgão ou empresa precisa comprovar que aquele carimbo é mesmo o seu, a prefeitura emite o inkan shōmei (o certificado que prova o registro do seu carimbo) mediante pedido. Resumindo a ordem: faz na loja, registra na prefeitura, e aí sim ele vale como a sua assinatura.</p>"
         },
         {
           "id": "cap2-s7",
@@ -674,7 +674,7 @@
     {
       "name": "Hanko",
       "reading": "",
-      "desc": "o carimbo pessoal usado no lugar da assinatura no Japão, em documentos importantes: abrir conta, assinar contrato, resolver papel na prefeitura. Também chamado de inkan.",
+      "desc": "o carimbo pessoal usado no lugar da assinatura no Japão, em documentos importantes: abrir conta, assinar contrato, resolver papel na prefeitura. Também chamado de inkan. Atenção: fazer na loja não basta — para valer como assinatura oficial, ele precisa ser registrado na prefeitura (inkan tōroku).",
       "family": null,
       "cap1": false
     },
