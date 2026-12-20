@@ -1,10 +1,10 @@
-/* Salro Manual — Brasileiro no Japão · v1.0.6
+/* Salro Manual — Brasileiro no Japão · redistribuição celular 2026-12-20
    PWA de leitura do Manual do Brasileiro no Japão.
    Conteúdo: content/book.json (versionado, separado do código).
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.0.6';
+const APP_VERSION = '1.3.0'; // publicado 2026-12-20 com OK do Reges (antecipado)
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -20,6 +20,69 @@ const MOMENTS = [
   { id: 'familia', name: 'Família e longo prazo',               chapters: [10, 11] }
 ];
 const FREE_CHECKLIST = 'embarcar';
+/* Storyboard do passo difícil (estudo 9 sites, 60fps — 2026-12-20): quadros
+   FIXOS tela/toque/resultado, para reler parado no ATM. Conteúdo só do que o
+   Capítulo 5 já diz (Wise + Yucho + ATM do konbini Family Mart). Nenhum nome
+   de botão da tela do ATM foi inventado: os rótulos do ATM ainda não foram
+   conferidos visualmente, e o quadro diz isso (confirmação pendente). */
+const STORYBOARDS = {
+  'cap5-s7': {
+    title: 'Storyboard: mandar dinheiro para o Brasil pelo Wise',
+    intro: 'Quatro quadros fixos. Leia um quadro de cada vez: o que aparece na tela, onde você toca e o que acontece. O texto completo continua logo abaixo.',
+    frames: [
+      { tela: 'O aplicativo do Wise aberto no celular.',
+        toque: 'Toque em “adicionar”.',
+        resultado: 'Você escolhe quanto quer depositar.' },
+      { tela: 'O ATM (caixa eletrônico) do konbini Family Mart, com a sua conta do Yucho (o banco do correio).',
+        toque: 'Faça o depósito do valor que você escolheu no quadro 1.',
+        resultado: 'O depósito é feito e o dinheiro cai no Wise.' },
+      { tela: 'O aplicativo do Wise, antes de enviar.',
+        toque: 'Confira o nome: o nome da conta que envia (Wise) tem que ser o mesmo da conta que recebe (banco lá no Brasil).',
+        resultado: 'Nomes iguais, pode seguir. Nome diferente é o detalhe que não pode errar.' },
+      { tela: 'O aplicativo do Wise, depois que o dinheiro já caiu.',
+        toque: 'Envie para o banco lá no Brasil.',
+        resultado: 'A taxa é pequena e já vem informada no ato da transferência. No relato deste Manual, cai em segundos.' }
+    ],
+    pending: '⚠️ Confirmação pendente: os nomes dos botões na tela do ATM ainda não foram conferidos visualmente. Por isso nenhum nome de botão do ATM está escrito aqui — na hora, leia a tela do ATM com calma e confirme o valor antes de concluir o depósito.'
+  }
+};
+function storyboardHtml(secId) {
+  const sb = STORYBOARDS[secId];
+  if (!sb) return '';
+  return '<div class="storyboard" aria-label="' + esc(sb.title) + '">' +
+    '<p class="sb-title">' + esc(sb.title) + '</p>' +
+    '<p class="sb-intro">' + esc(sb.intro) + '</p>' +
+    sb.frames.map((f, i) =>
+      '<div class="sb-frame"><span class="sb-n" aria-hidden="true">' + (i + 1) + '</span>' +
+      '<dl class="sb-rows">' +
+      '<div class="sb-row"><dt>Tela</dt><dd>' + esc(f.tela) + '</dd></div>' +
+      '<div class="sb-row sb-touch"><dt>Toque</dt><dd>' + esc(f.toque) + '</dd></div>' +
+      '<div class="sb-row"><dt>Resultado</dt><dd>' + esc(f.resultado) + '</dd></div>' +
+      '</dl></div>').join('') +
+    (sb.pending ? '<p class="sb-pending">' + esc(sb.pending) + '</p>' : '') +
+    '</div>';
+}
+/* Etiqueta por momento (estudo 9 sites, Inspora): uma etiqueta só, no topo da
+   leitura, dizendo em que momento da vida aquele capítulo entra. Reusa os
+   MOMENTS que já existem; capítulo 12 é referência de sempre. */
+function momentTagForChapter(n) {
+  if (n === 12) return 'Sempre à mão — referência';
+  const m = MOMENTS.find((x) => x.chapters.indexOf(n) >= 0);
+  return m ? m.name : '';
+}
+function renderFooters() {
+  $all('.footer-version').forEach((el) => { el.textContent = footerText(); });
+}
+/* Janelinhas do Início (redistribuição 2026-12-20): entrada por momento da vida,
+   reusando só capítulos que já existem — nenhum conteúdo novo. Tocar abre só os
+   capítulos daquela janelinha; o sumário completo continua na aba Capítulos. */
+const HOME_WINDOWS = [
+  { id: 'cheguei-agora',    icon: '🛬', name: 'Cheguei agora',    chapters: [2, 7, 9] },
+  { id: 'primeiro-emprego', icon: '💼', name: 'Primeiro emprego', chapters: [4, 6] },
+  { id: 'moradia',          icon: '🏠', name: 'Moradia',          chapters: [3, 8] },
+  { id: 'dinheiro',         icon: '💴', name: 'Dinheiro',         chapters: [5, 11] },
+  { id: 'documentos',       icon: '🪪', name: 'Documentos',       chapters: [1, 2, 12] }
+];
 
 const ABOUT_HTML = [
   '<p>Este manual foi escrito por um brasileiro que veio trabalhar no Japão, foi embora e voltou — somando praticamente <strong>5 anos de vida aqui</strong> entre a primeira e a segunda estadia.</p>',
@@ -50,6 +113,7 @@ const TERMS_HTML = [
 
 /* ================= Estado ================= */
 let book = null;          // conteúdo (book.json)
+let problemas = [];       // índice problema -> destino (content/problemas.json, offline)
 let user = loadUser();    // dados do usuário
 let conn = loadConn();    // {url, key} da ponte — só no aparelho, nunca no código
 let currentView = 'home';
@@ -334,26 +398,65 @@ function wireChapterRows(root) {
 }
 
 /* ================= Início ================= */
+let heroCounted = false;
+function animateHeroProgress(pct) {
+  const el = $('#home-progress-text');
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (heroCounted || reduced || pct === 0) { el.textContent = pct + '% lido'; heroCounted = true; return; }
+  heroCounted = true;
+  const start = performance.now();
+  const dur = 350; // regra da casa: 100-350ms, uma vez, termina exato
+  function step(now) {
+    const k = Math.min(1, (now - start) / dur);
+    el.textContent = Math.round(pct * k) + '% lido';
+    if (k < 1) requestAnimationFrame(step);
+    else el.textContent = pct + '% lido';
+  }
+  requestAnimationFrame(step);
+}
 function renderHome() {
   const m = MOMENTS.find((x) => x.id === user.moment);
   $('#home-moment-name').textContent = m ? m.name : 'Escolha seu momento para começar';
   const pct = totalProgress();
-  $('#home-progress-fill').style.width = pct + '%';
+  $('#home-progress-fill').style.transform = 'scaleX(' + (pct / 100) + ')';
   $('#home-progress-track').setAttribute('aria-valuenow', String(pct));
-  $('#home-progress-text').textContent = pct + '% lido';
+  animateHeroProgress(pct);
   const cont = $('#home-continue-card');
   if (user.lastRead && chapterById(user.lastRead.ch)) {
     const ch = chapterById(user.lastRead.ch);
     $('#home-continue-title').textContent = 'Capítulo ' + ch.n + ' — ' + ch.title;
     cont.hidden = false;
   } else { cont.hidden = true; }
-  const list = $('#home-chapters');
-  $('#home-moment-h').textContent = m ? 'Capítulos do seu momento' : 'Por onde começar';
-  const ns = m ? m.chapters : [1, 2, 4];
-  list.innerHTML = ns.map((n) => { const ch = chapterByN(n); return ch ? chapterRowHtml(ch) : ''; }).join('');
-  wireChapterRows(list);
-  $('#app-footer').textContent = footerText();
+  renderHomeWindows();
+  renderHomeProblems();
+  renderFooters();
   updateTermsNotice();
+}
+
+let openWindowId = null;
+function renderHomeWindows() {
+  const grid = $('#home-windows');
+  const panel = $('#home-window-panel');
+  if (!grid || !panel) return;
+  grid.innerHTML = HOME_WINDOWS.map((w, i) =>
+    '<button type="button" class="window-tile' + (i === HOME_WINDOWS.length - 1 ? ' wide' : '') + '"' +
+    ' data-home-window="' + w.id + '" aria-expanded="' + (openWindowId === w.id ? 'true' : 'false') + '">' +
+    '<span class="w-ico" aria-hidden="true">' + w.icon + '</span>' +
+    '<span class="w-name">' + esc(w.name) + '</span>' +
+    '<span class="w-meta">Capítulos ' + w.chapters.join(' · ') + '</span></button>'
+  ).join('');
+  $all('[data-home-window]', grid).forEach((b) => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-home-window');
+    openWindowId = openWindowId === id ? null : id; // tocar de novo fecha
+    renderHomeWindows();
+    if (openWindowId) panel.scrollIntoView({ block: 'nearest' });
+  }));
+  const w = HOME_WINDOWS.find((x) => x.id === openWindowId);
+  if (!w) { panel.hidden = true; panel.innerHTML = ''; return; }
+  panel.hidden = false;
+  panel.innerHTML = '<h3>' + w.icon + ' ' + esc(w.name) + '</h3>' +
+    w.chapters.map((n) => { const ch = chapterByN(n); return ch ? chapterRowHtml(ch) : ''; }).join('');
+  wireChapterRows(panel);
 }
 
 /* ================= Capítulos (momentos + sumário) ================= */
@@ -365,7 +468,7 @@ function renderChapters() {
   }).join('');
   html += '<div class="moment-block"><h3>Sempre à mão — referência</h3>' +
     chapterRowHtml(chapterByN(12)) +
-    '<button type="button" class="chapter-row" data-goto-folha="1"><span class="ch-n">✈️</span><span class="ch-main"><span class="ch-title">A folha do avião</span><span class="ch-meta">' + (user.unlocked ? 'A última página do livro' : 'Conteúdo completo') + '</span></span>' + (user.unlocked ? '' : '<span class="ch-lock">🔒</span>') + '</button></div>';
+    '<button type="button" class="chapter-row" data-goto-folha="1"><span class="ch-n seal-soft">✈️</span><span class="ch-main"><span class="ch-title">A folha do avião</span><span class="ch-meta">' + (user.unlocked ? 'A última página do livro' : 'Conteúdo completo') + '</span></span>' + (user.unlocked ? '' : '<span class="ch-lock">🔒</span>') + '</button></div>';
   ml.innerHTML = html;
   wireChapterRows(ml);
   const folhaBtn = $('[data-goto-folha]', ml);
@@ -383,16 +486,26 @@ function openChapter(n, opts) {
   if (!isChapterFree(ch)) { toast('Este capítulo faz parte do conteúdo completo.'); showView('settings'); return; }
   currentChapter = ch;
   showView('reader');
+  $('#reader-back').textContent = opts.fromSearch ? '‹ Voltar à busca' : '‹ Voltar';
   $('#reader-title').textContent = 'Capítulo ' + ch.n + ' — ' + ch.title;
+  const tag = $('#reader-moment-tag');
+  if (tag) { const t = momentTagForChapter(ch.n); tag.textContent = t; tag.hidden = !t; }
   const body = $('#reader-body');
-  body.innerHTML = ch.sections.map((sec) => {
+  body.innerHTML = ch.sections.map((sec, i) => {
     const favOn = user.favs['sec:' + sec.id] && user.favs['sec:' + sec.id].on;
     const read = sectionRead(sec.id);
-    return '<article class="reader-section" id="sec-' + sec.id + '" data-section="' + sec.id + '">' +
-      '<div class="sec-head">' + (sec.heading ? '<h3>' + esc(sec.heading) + '</h3>' : '<h3 class="sr-only">Abertura</h3>') +
+    const title = sec.heading || 'Abertura do capítulo';
+    return '<article class="reader-section' + (read ? ' done' : '') + '" id="sec-' + sec.id + '" data-section="' + sec.id + '">' +
+      '<div class="step-head-row">' +
+      '<label class="step-head">' +
+      '<span class="step-n" aria-hidden="true">' + (read ? '✓' : (i + 1)) + '</span>' +
+      '<input type="checkbox" class="step-check" data-step-check="' + sec.id + '"' + (read ? ' checked' : '') +
+      ' aria-label="Marcar o passo ' + (i + 1) + ' como lido: ' + esc(title) + '">' +
+      '<span class="step-head-text"><span class="step-kicker">Passo ' + (i + 1) + ' de ' + ch.sections.length + (read ? ' · lido ✓' : '') + '</span>' +
+      '<h3>' + esc(title) + '</h3></span></label>' +
       '<button type="button" class="fav-btn' + (favOn ? ' on' : '') + '" data-fav-sec="' + sec.id + '" aria-label="Favoritar esta parte">⭐</button></div>' +
+      storyboardHtml(sec.id) +
       '<div class="reader-body">' + sec.html + '</div>' +
-      '<button type="button" class="btn small read-toggle' + (read ? ' is-read' : '') + '" data-read-sec="' + sec.id + '">' + (read ? 'Lida ✓' : 'Marcar como lida') + '</button>' +
       '</article>';
   }).join('');
   const extra = $('#reader-extra');
@@ -406,7 +519,9 @@ function openChapter(n, opts) {
   } else { extra.innerHTML = ''; }
   updateReaderProgress();
   $all('[data-fav-sec]', body).forEach((b) => b.addEventListener('click', () => toggleFav('sec:' + b.getAttribute('data-fav-sec'), b)));
-  $all('[data-read-sec]', body).forEach((b) => b.addEventListener('click', () => toggleRead(b.getAttribute('data-read-sec'), b)));
+  $all('[data-step-check]', body).forEach((input) => input.addEventListener('change', () => {
+    setStepRead(input.getAttribute('data-step-check'), input.checked, input.closest('.reader-section'));
+  }));
   user.lastRead = { ch: ch.id, sec: ch.sections[0] ? ch.sections[0].id : null, ts: Date.now() };
   changed();
   if (opts.secId) {
@@ -425,15 +540,69 @@ function openChapter(n, opts) {
 function updateReaderProgress() {
   if (!currentChapter) return;
   const pct = chapterProgress(currentChapter);
-  $('#reader-progress-fill').style.width = pct + '%';
-  $('#reader-progress-text').textContent = pct + '% deste capítulo lido';
+  const done = currentChapter.sections.filter((s) => sectionRead(s.id)).length;
+  $('#reader-progress-fill').style.transform = 'scaleX(' + (pct / 100) + ')';
+  const track = $('#reader-progress-track');
+  if (track) track.setAttribute('aria-valuenow', String(pct));
+  $('#reader-progress-text').textContent =
+    done + ' de ' + currentChapter.sections.length + ' passos lidos · ' + pct + '% deste capítulo';
+  const next = $('#reader-next');
+  if (!next) return;
+  if (done < currentChapter.sections.length) next.textContent = 'Próximo passo ↓';
+  else if (chapterByN(currentChapter.n + 1)) next.textContent = 'Próximo capítulo →';
+  else next.textContent = 'Voltar ao Início';
 }
-function toggleRead(secId, btn) {
-  const now = !sectionRead(secId);
-  user.read[secId] = { on: now, ts: Date.now() };
-  if (btn) { btn.classList.toggle('is-read', now); btn.textContent = now ? 'Lida ✓' : 'Marcar como lida'; }
+/* Check no passo → progresso avança na hora e % visível (recompensa sem casino:
+   sem streak, sem confete, sem notificação). Estado fica no aparelho (user.read,
+   mesmo padrão de storage/sync que já existia). */
+function setStepRead(secId, on, article) {
+  const wasComplete = currentChapter && chapterProgress(currentChapter) === 100;
+  user.read[secId] = { on: !!on, ts: Date.now() };
+  if (article) {
+    article.classList.toggle('done', !!on);
+    const seal = $('.step-n', article);
+    if (seal && currentChapter) {
+      const j = currentChapter.sections.findIndex((s) => s.id === secId);
+      seal.textContent = on ? '✓' : String(j + 1);
+    }
+    if (on) {
+      article.classList.remove('just-confirmed');
+      void article.offsetWidth; // reinicia a animação curta do ✓
+      article.classList.add('just-confirmed');
+      setTimeout(() => article.classList.remove('just-confirmed'), 260);
+    }
+    const kicker = $('.step-kicker', article);
+    if (kicker && currentChapter) {
+      const i = currentChapter.sections.findIndex((s) => s.id === secId);
+      kicker.textContent = 'Passo ' + (i + 1) + ' de ' + currentChapter.sections.length + (on ? ' · lido ✓' : '');
+    }
+  }
   changed();
   updateReaderProgress();
+  if (!wasComplete && currentChapter && chapterProgress(currentChapter) === 100) {
+    toast('Capítulo completo ✓');
+  }
+}
+function readerNext() {
+  if (!currentChapter) return;
+  const pending = currentChapter.sections.find((s) => !sectionRead(s.id));
+  if (pending) {
+    const target = document.getElementById('sec-' + pending.id);
+    if (!target) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    target.classList.add('flash');
+    setTimeout(() => target.classList.remove('flash'), 1600);
+    return;
+  }
+  const nextCh = chapterByN(currentChapter.n + 1);
+  if (!nextCh) { showView('home'); return; }
+  if (!isChapterFree(nextCh)) {
+    toast('O próximo capítulo faz parte do conteúdo completo.');
+    showView('settings');
+    return;
+  }
+  openChapter(nextCh.n);
 }
 function toggleFav(id, btn) {
   const cur = user.favs[id];
@@ -475,7 +644,7 @@ function renderChecklists() {
     const done = cl.items.filter((it) => user.checks[it.id] && user.checks[it.id].v).length;
     const right = !free ? '<span class="ch-lock">🔒</span>' : (done === cl.items.length ? '<span class="ch-done">✓</span>' : '');
     const meta = !free ? 'Conteúdo completo' : done + ' de ' + cl.items.length + ' feitos · ' + esc(cl.ref);
-    return '<button type="button" class="chapter-row" data-open-checklist="' + cl.id + '"><span class="ch-n">✅</span>' +
+    return '<button type="button" class="chapter-row" data-open-checklist="' + cl.id + '"><span class="ch-n seal-soft">✅</span>' +
       '<span class="ch-main"><span class="ch-title">' + esc(cl.title) + '</span><span class="ch-meta">' + meta + '</span></span>' + right + '</button>';
   }).join('');
   $all('[data-open-checklist]', wrap).forEach((b) => b.addEventListener('click', () => {
@@ -511,19 +680,41 @@ function openChecklist(id) {
 function updateChecklistProgress() {
   if (!currentChecklist) return;
   const done = currentChecklist.items.filter((it) => user.checks[it.id] && user.checks[it.id].v).length;
-  $('#checklist-progress').textContent = done + ' de ' + currentChecklist.items.length + ' feitos';
+  const pct = currentChecklist.items.length ? Math.round((done / currentChecklist.items.length) * 100) : 0;
+  $('#checklist-progress').textContent = done + ' de ' + currentChecklist.items.length + ' feitos · ' + pct + '%';
 }
 
 /* ================= Glossário ================= */
+function termShortGloss(term) {
+  /* Tradução curta = primeira parte da explicação que já existe (sem inventar texto). */
+  const d = String(term.desc || '');
+  const cut = d.split(/[:.]/)[0].trim();
+  return cut.length > 72 ? cut.slice(0, 72).trim() + '…' : cut;
+}
 function termCardHtml(term) {
   const free = isTermFree(term);
   const favOn = user.favs['term:' + term.name] && user.favs['term:' + term.name].on;
+  const short = free ? termShortGloss(term) : 'conteúdo completo';
   return '<div class="term-card' + (free ? '' : ' term-locked') + '" data-term="' + esc(term.name) + '">' +
-    '<div class="term-head"><span class="term-name"><strong>' + esc(term.name) + '</strong>' +
-    (term.reading ? ' <span class="term-reading">' + esc(term.reading) + '</span>' : '') + '</span>' +
+    '<div class="term-row-wrap">' +
+    '<button type="button" class="term-main" data-term-toggle aria-expanded="false" aria-label="Ver a explicação de ' + esc(term.name) + '">' +
+    '<span class="term-line">' +
+    (term.reading ? '<span class="term-jp">' + esc(term.reading) + '</span> ' : '') +
+    '<span class="term-romaji">' + esc(term.name) + '</span>' +
+    '<span class="term-short"> — ' + esc(short) + '</span></span>' +
+    '<span class="term-chevron" aria-hidden="true">›</span></button>' +
     (free ? '<button type="button" class="fav-btn' + (favOn ? ' on' : '') + '" data-fav-term="' + esc(term.name) + '" aria-label="Favoritar este termo">⭐</button>' : '<span class="ch-lock">🔒</span>') +
     '</div>' +
-    '<p class="term-desc">' + (free ? esc(term.desc) : 'Parte do conteúdo completo.') + '</p></div>';
+    '<p class="term-desc" hidden>' + (free ? esc(term.desc) : 'Parte do conteúdo completo.') + '</p></div>';
+}
+function wireTermToggles(root) {
+  $all('[data-term-toggle]', root).forEach((b) => b.addEventListener('click', () => {
+    const card = b.closest('.term-card');
+    const desc = card ? $('.term-desc', card) : null;
+    if (!desc) return;
+    desc.hidden = !desc.hidden;
+    b.setAttribute('aria-expanded', desc.hidden ? 'false' : 'true');
+  }));
 }
 function renderGlossary() {
   const q = norm(($('#glossary-input') || {}).value || '');
@@ -539,8 +730,23 @@ function renderGlossary() {
     return norm(t.name).indexOf(q) >= 0 || norm(t.reading).indexOf(q) >= 0 || norm(t.desc).indexOf(q) >= 0;
   });
   const list = $('#glossary-list');
-  list.innerHTML = terms.length ? terms.map(termCardHtml).join('') : '<p class="empty-note">Nenhum termo encontrado. Tente outra grafia — ou busque a palavra em português.</p>';
-  $all('[data-fav-term]', $('#glossary')).forEach((b) => b.addEventListener('click', () => toggleFav('term:' + b.getAttribute('data-fav-term'), b)));
+  if (!terms.length) {
+    list.innerHTML = '<p class="empty-note">Nenhum termo encontrado. Tente outra grafia — ou busque a palavra em português.</p>';
+  } else if (q) {
+    list.innerHTML = terms.map(termCardHtml).join('');
+  } else {
+    /* Lista curta agrupada por letra (romaji), para achar sem rolar tudo. */
+    const sorted = terms.slice().sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+    let html = '', letter = '';
+    sorted.forEach((t) => {
+      const l = norm(t.name).charAt(0).toUpperCase();
+      if (l !== letter) { letter = l; html += '<h3 class="glossary-letter">' + esc(letter) + '</h3>'; }
+      html += termCardHtml(t);
+    });
+    list.innerHTML = html;
+  }
+  wireTermToggles(document);
+  $all('[data-fav-term]').forEach((b) => b.addEventListener('click', () => toggleFav('term:' + b.getAttribute('data-fav-term'), b)));
 }
 
 /* ================= Busca ================= */
@@ -557,37 +763,152 @@ function buildSearchIndex() {
     if (isTermFree(t)) searchIndex.push({ kind: 'term', term: t, text: t.name + ' ' + t.reading + ' ' + t.desc });
   });
 }
+const SEARCH_STOP = ['de','da','do','das','dos','que','eu','meu','minha','uma','um','o','a','os','as','na','no','nas','nos','em','para','pra','com','como','e','ou','se','ao','aos','por','pelo','pela','nao','sei','quero','preciso'];
+function searchTokens(q) {
+  return norm(q).split(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]+/).filter((w) => w.length > 1 && SEARCH_STOP.indexOf(w) < 0);
+}
+function scoreProblema(p, qRaw, tokens) {
+  const q = norm(qRaw).trim();
+  const prob = norm(p.problema);
+  const sins = (p.sinonimos || []).map(norm);
+  let score = 0;
+  if (q.length >= 3 && prob.indexOf(q) >= 0) score += 100;
+  sins.forEach((s) => {
+    if (s === q) score += 90;
+    else if (q.length >= 3 && s.indexOf(q) >= 0) score += 70;
+    else if (s.length >= 3 && q.indexOf(s) >= 0) score += 60;
+  });
+  let matched = 0;
+  tokens.forEach((w) => {
+    let hit = false;
+    if (prob.indexOf(w) >= 0) { score += 12; hit = true; }
+    if (sins.some((s) => s.indexOf(w) >= 0)) { score += 10; hit = true; }
+    if (norm(p.resumo).indexOf(w) >= 0) { score += 2; hit = true; }
+    if (hit) matched++;
+  });
+  if (tokens.length > 1 && matched === tokens.length) score += 25;
+  return score;
+}
+function problemaDestinoLabel(p) {
+  const ch = chapterByN(p.destino.capitulo);
+  if (!ch) return '';
+  const sec = ch.sections.find((s) => s.id === p.destino.secao);
+  return 'Capítulo ' + ch.n + ' — ' + ch.title + (sec && sec.heading ? ' · ' + sec.heading : '');
+}
+function problemaRowHtml(p, i) {
+  const ch = chapterByN(p.destino.capitulo);
+  const locked = ch && !isChapterFree(ch) && !p.destino.view;
+  return '<button type="button" class="result-row problem" data-problema="' + esc(p.id) + '">' +
+    '<span class="r-title">' + esc(p.problema) + (locked ? ' 🔒' : '') + '</span>' +
+    '<span class="r-text">' + esc(p.resumo) + '</span>' +
+    '<span class="r-where">Vai para: ' + esc(problemaDestinoLabel(p)) + (locked ? ' · conteúdo completo' : '') + '</span></button>';
+}
+function openProblema(p) {
+  if (!p) return;
+  const d = p.destino;
+  if (d.view) { showView(d.view); return; }
+  const ch = chapterByN(d.capitulo);
+  if (!ch) return;
+  if (!isChapterFree(ch)) {
+    toast('Este problema é resolvido no Capítulo ' + ch.n + ', do conteúdo completo.');
+    showView('settings');
+    return;
+  }
+  openChapter(ch.n, { secId: d.secao, fromSearch: currentView === 'search' });
+}
+function wireProblemas(root) {
+  $all('[data-problema]', root).forEach((b) => b.addEventListener('click', () => {
+    openProblema(problemas.find((p) => p.id === b.getAttribute('data-problema')));
+  }));
+}
+function renderHomeProblems() {
+  const wrap = $('#home-problems');
+  if (!wrap) return;
+  const mine = problemas.filter((p) => p.momento === user.moment);
+  const list = (mine.length >= 4 ? mine : problemas.filter((p) => ['cheguei', 'emprego', 'vida'].indexOf(p.momento) >= 0)).slice(0, 6);
+  wrap.innerHTML = '<div class="problem-grid">' + list.map((p) => {
+    const ch = chapterByN(p.destino.capitulo);
+    const locked = ch && !isChapterFree(ch) && !p.destino.view;
+    return '<button type="button" class="problem-card" data-problema="' + esc(p.id) + '">' + esc(p.problema) +
+      '<span class="p-where">Capítulo ' + p.destino.capitulo + (locked ? ' 🔒' : '') + '</span></button>';
+  }).join('') + '</div>';
+  wireProblemas(wrap);
+}
+function renderAllProblems(wrap) {
+  const order = MOMENTS.map((m) => m.id);
+  let html = '<p class="empty-note">Toque num problema para ir direto à parte do livro que resolve. Ou escreva o seu, com as suas palavras, no campo acima.</p>';
+  order.forEach((mid) => {
+    const m = MOMENTS.find((x) => x.id === mid);
+    const list = problemas.filter((p) => p.momento === mid);
+    if (!list.length) return;
+    html += '<h3 class="search-group-h">' + esc(m.name) + '</h3>' + list.map(problemaRowHtml).join('');
+  });
+  wrap.innerHTML = html;
+  wireProblemas(wrap);
+}
 function renderSearch() {
   const input = $('#search-input');
   const qRaw = (input.value || '').trim();
   const q = norm(qRaw);
   const note = $('#search-note');
-  note.textContent = user.unlocked ? '' : 'Na amostra grátis, a busca cobre o Capítulo 1 e parte do glossário. O livro inteiro entra na busca com o conteúdo completo.';
+  note.textContent = user.unlocked ? '' : 'Na amostra grátis, o Capítulo 1 abre inteiro. Problema de capítulo do conteúdo completo aparece com o mapa do que ele resolve 🔒 — sem esconder que existe.';
   const wrap = $('#search-results');
-  if (q.length < 2) { wrap.innerHTML = q ? '<p class="empty-note">Digite pelo menos 2 letras.</p>' : ''; return; }
+  if (!q) { renderAllProblems(wrap); return; }
+  if (q.length < 2) { wrap.innerHTML = '<p class="empty-note">Digite pelo menos 2 letras.</p>'; return; }
+  const tokens = searchTokens(qRaw);
+  let html = '';
+  // 0) "capítulo 5" acha o capítulo 5 (Jakob's Law)
+  const capMatch = q.match(/^(?:capitulo|cap\.?)\s*(\d{1,2})$/);
+  const capCh = capMatch ? chapterByN(Number(capMatch[1])) : null;
+  if (capCh) {
+    html += '<button type="button" class="result-row problem" data-open-chapter="' + capCh.n + '">' +
+      '<span class="r-title">Capítulo ' + capCh.n + ' — ' + esc(capCh.title) + (isChapterFree(capCh) ? '' : ' 🔒') + '</span>' +
+      '<span class="r-where">Vai para: o capítulo inteiro</span></button>';
+  }
+  // 1) problema curado
+  const scored = problemas
+    .map((p) => ({ p: p, score: scoreProblema(p, qRaw, tokens) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+  html += scored.map((x) => problemaRowHtml(x.p)).join('');
+  // 2) glossário e 3) trecho de capítulo (índice existente, só conteúdo liberado)
   if (!searchIndex) buildSearchIndex();
-  const results = [];
+  const termHits = [], textHits = [];
   searchIndex.forEach((e) => {
     const idx = norm(e.text).indexOf(q);
     if (idx < 0) return;
     const start = Math.max(0, idx - 55);
     const snippet = (start > 0 ? '…' : '') + e.text.slice(start, idx + qRaw.length + 75).trim() + '…';
-    results.push({ e: e, snippet: snippet });
+    (e.kind === 'term' ? termHits : textHits).push({ e: e, snippet: snippet });
   });
-  if (!results.length) { wrap.innerHTML = '<p class="empty-note">Nada encontrado para “' + esc(qRaw) + '”. Tente outra palavra — às vezes o termo japonês ajuda (ex.: juminzei).</p>'; return; }
-  wrap.innerHTML = results.slice(0, 30).map((r, i) => {
+  const rest = termHits.slice(0, 4).concat(textHits.slice(0, 12));
+  html += rest.map((r, i) => {
     const where = r.e.kind === 'term' ? 'Glossário' : 'Capítulo ' + r.e.ch.n + ' — ' + r.e.ch.title + (r.e.sec.heading ? ' · ' + r.e.sec.heading : '');
     return '<button type="button" class="result-row" data-result="' + i + '"><span class="r-where">' + esc(where) + '</span><span class="r-text">' + esc(r.snippet) + '</span></button>';
   }).join('');
+  if (!html) {
+    const parecidos = problemas.slice(0, 4);
+    wrap.innerHTML = '<p class="empty-note">Não achei isso no Manual ainda. Talvez um destes problemas seja o seu:</p>' +
+      parecidos.map(problemaRowHtml).join('') +
+      '<div class="search-actions"><button type="button" class="btn" data-goto="glossary">📚 Abrir o glossário</button>' +
+      '<button type="button" class="btn" data-goto="checklists">✅ Abrir os checklists</button></div>';
+    wireProblemas(wrap);
+    wireGoto(wrap);
+    return;
+  }
+  wrap.innerHTML = html;
+  wireProblemas(wrap);
+  wireChapterRows(wrap);
   $all('[data-result]', wrap).forEach((b) => b.addEventListener('click', () => {
-    const r = results[Number(b.getAttribute('data-result'))];
+    const r = rest[Number(b.getAttribute('data-result'))];
     if (!r) return;
     if (r.e.kind === 'term') {
       showView('glossary');
       $('#glossary-input').value = r.e.term.name;
       renderGlossary();
     } else {
-      openChapter(r.e.ch.n, { secId: r.e.sec.id, query: qRaw });
+      openChapter(r.e.ch.n, { secId: r.e.sec.id, query: qRaw, fromSearch: true });
     }
   }));
 }
@@ -703,12 +1024,15 @@ async function loadContent() {
   const res = await fetch('content/book.json');
   if (!res.ok) throw new Error('conteudo');
   book = await res.json();
+  try {
+    const pres = await fetch('content/problemas.json');
+    if (pres.ok) { const pj = await pres.json(); problemas = pj.problemas || []; }
+  } catch (e) { problemas = []; }
 }
 function initStatic() {
   $('#about-body').innerHTML = ABOUT_HTML;
   $('#terms-body').innerHTML = TERMS_HTML;
-  $('#more-footer').textContent = footerText();
-  $('#app-footer').textContent = footerText();
+  renderFooters();
 }
 function initEvents() {
   $all('#tabbar button').forEach((b) => b.addEventListener('click', () => { viewStack = []; showView(b.getAttribute('data-tab'), false); }));
@@ -718,6 +1042,7 @@ function initEvents() {
     if (user.lastRead) openChapter(chapterById(user.lastRead.ch).n, { secId: user.lastRead.sec });
   });
   $('#reader-back').addEventListener('click', goBack);
+  $('#reader-next').addEventListener('click', readerNext);
   $('#checklist-reset').addEventListener('click', () => {
     if (!currentChecklist) return;
     if (!window.confirm('Recomeçar esta lista? Todos os itens marcados voltam a ficar desmarcados.')) return;
@@ -731,6 +1056,16 @@ function initEvents() {
   $('#glossary-input').addEventListener('input', () => { if (gTimer) clearTimeout(gTimer); gTimer = setTimeout(renderGlossary, 120); });
   let sTimer = null;
   $('#search-input').addEventListener('input', () => { if (sTimer) clearTimeout(sTimer); sTimer = setTimeout(renderSearch, 150); });
+  $('#search-form').addEventListener('submit', (ev) => { ev.preventDefault(); renderSearch(); });
+  $('#home-problem-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    $('#search-input').value = $('#home-problem-input').value;
+    showView('search');
+  });
+  $('#home-problems-all').addEventListener('click', () => {
+    $('#search-input').value = '';
+    showView('search');
+  });
   $all('.seg button').forEach((b) => b.addEventListener('click', () => {
     user.fontSize = b.getAttribute('data-font');
     changed();
@@ -789,7 +1124,8 @@ function initEvents() {
     await loadContent();
   } catch (e) {
     $('#home-moment-name').textContent = 'Não foi possível carregar o conteúdo do livro.';
-    $('#home-chapters').innerHTML = '<p class="empty-note">Verifique a conexão com a internet e reabra o app. O conteúdo fica guardado no aparelho depois da primeira abertura.</p>';
+    $('#home-window-panel').hidden = false;
+    $('#home-window-panel').innerHTML = '<p class="empty-note">Conecte uma vez para baixar o Manual. Depois da primeira abertura, o livro e a busca por problema funcionam sem internet.</p>';
     return;
   }
   initStatic();
