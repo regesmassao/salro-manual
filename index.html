@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-salro-app="manual">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Salro Manual — Brasileiro no Japão</title>
-<meta name="description" content="O Manual do Brasileiro no Japão em formato de app: leia por momentos da jornada, marque checklists, consulte o glossário e busque no livro inteiro.">
-<meta name="theme-color" content="#091835">
+<meta name="description" content="O Manual do Brasileiro no Japão em formato de app: busque pelo problema, leia por momentos da jornada, marque checklists e consulte o glossário.">
+<meta name="theme-color" content="#FFF6E3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Salro Manual">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="image.png">
@@ -39,7 +39,7 @@
       <div class="how-cards">
         <div class="how-card"><span class="how-ico" aria-hidden="true">📖</span><div><strong>Leia por momentos</strong><p>O livro é organizado pela sua jornada: cada momento mostra os capítulos certos para aquela fase.</p></div></div>
         <div class="how-card"><span class="how-ico" aria-hidden="true">✅</span><div><strong>Marque os checklists</strong><p>Procedimento no Japão é sequência de passos. Marque cada um quando fizer — fica salvo.</p></div></div>
-        <div class="how-card"><span class="how-ico" aria-hidden="true">🔍</span><div><strong>Busque qualquer palavra</strong><p>Apareceu um termo japonês que você não conhece? Busque no livro inteiro ou consulte o 📚 Glossário.</p></div></div>
+        <div class="how-card"><span class="how-ico" aria-hidden="true">🔍</span><div><strong>Busque pelo problema</strong><p>Chegou uma carta da prefeitura? Escreva o problema com as suas palavras — o app leva direto à parte do livro que resolve. Termo japonês desconhecido também funciona, ou consulte o 📚 Glossário.</p></div></div>
       </div>
       <button type="button" class="btn primary" id="ob-start">Começar</button>
     </div>
@@ -58,6 +58,22 @@
 <main id="main">
   <!-- Início -->
   <section class="view" data-view="home">
+    <div class="card home-search-card">
+      <p class="problem-q">Qual é o problema?</p>
+      <p class="problem-help">Escreva com as suas palavras. O Manual leva você direto à parte que resolve.</p>
+      <form class="problem-search" id="home-problem-form">
+        <label class="sr-only" for="home-problem-input">Qual é o problema?</label>
+        <input type="search" id="home-problem-input" placeholder="Ex.: chegou uma carta da prefeitura" autocomplete="off">
+        <button type="submit" class="btn primary">🔍 Buscar</button>
+      </form>
+    </div>
+    <h2 class="view-h">Por onde você quer começar?</h2>
+    <p class="view-intro">Toque numa janelinha e veja só os capítulos daquele momento.</p>
+    <div id="home-windows" class="window-grid" role="group" aria-label="Começar por momento"></div>
+    <div id="home-window-panel" class="window-panel" hidden></div>
+    <h2 class="view-h">Problemas comuns</h2>
+    <div id="home-problems"></div>
+    <button type="button" class="btn ghost block" id="home-problems-all">Ver todos os problemas</button>
     <div class="card moment-card">
       <p class="card-label">Onde você está?</p>
       <p class="moment-name" id="home-moment-name">—</p>
@@ -73,15 +89,6 @@
       <div class="progress-track" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" id="home-progress-track"><div class="progress-fill" id="home-progress-fill"></div></div>
       <p class="progress-text" id="home-progress-text">0% lido</p>
     </div>
-    <div class="shortcut-grid" role="navigation" aria-label="Atalhos">
-      <button type="button" class="shortcut" data-goto="search"><span aria-hidden="true">🔍</span>Buscar</button>
-      <button type="button" class="shortcut" data-goto="checklists"><span aria-hidden="true">✅</span>Checklists</button>
-      <button type="button" class="shortcut" data-goto="glossary"><span aria-hidden="true">📚</span>Glossário</button>
-      <button type="button" class="shortcut" data-goto="favorites"><span aria-hidden="true">⭐</span>Favoritos</button>
-      <button type="button" class="shortcut wide" data-goto="folha"><span aria-hidden="true">✈️</span>A folha do avião — para reler quando bater o desânimo</button>
-    </div>
-    <h2 class="view-h" id="home-moment-h">Capítulos do seu momento</h2>
-    <div id="home-chapters"></div>
     <div id="terms-notice" class="terms-notice" hidden>
       <p>Bem-vindo ao Salro Manual. Ao usar o app, você concorda com os <strong>Termos de Uso</strong>.</p>
       <div class="btn-row">
@@ -89,7 +96,7 @@
         <button type="button" class="btn primary" id="terms-ok-btn">Entendi</button>
       </div>
     </div>
-    <p class="app-footer" id="app-footer"></p>
+    <footer class="app-footer"><div class="tree-mark" aria-hidden="true"></div><p class="footer-phrase">Valorizando cada momento.</p><span class="footer-version"></span></footer>
   </section>
 
   <!-- Capítulos -->
@@ -105,10 +112,14 @@
   <section class="view" data-view="reader" hidden>
     <button type="button" class="btn small ghost back-btn" id="reader-back">‹ Voltar</button>
     <h2 class="reader-title" id="reader-title"></h2>
-    <div class="progress-track slim"><div class="progress-fill" id="reader-progress-fill"></div></div>
-    <p class="progress-text" id="reader-progress-text"></p>
+    <p class="moment-tag" id="reader-moment-tag" hidden></p>
+    <div class="reader-progress">
+      <div class="progress-track slim" role="progressbar" aria-label="Progresso deste capítulo" aria-valuemin="0" aria-valuemax="100" id="reader-progress-track"><div class="progress-fill" id="reader-progress-fill"></div></div>
+      <p class="progress-text" id="reader-progress-text"></p>
+    </div>
     <div id="reader-body"></div>
     <div id="reader-extra"></div>
+    <button type="button" class="reader-next" id="reader-next">Próximo passo</button>
   </section>
 
   <!-- Checklists -->
@@ -129,7 +140,7 @@
   <section class="view" data-view="glossary" hidden>
     <h2 class="view-h">Glossário</h2>
     <p class="view-intro">As palavras do livro, explicadas em português simples. Busque pelo termo, pela leitura ou pela palavra em português.</p>
-    <label class="search-box">
+    <label class="search-box glossary-search">
       <span class="sr-only">Buscar no glossário</span>
       <input type="search" id="glossary-input" placeholder="Ex.: juminzei, 保険, imposto…" autocomplete="off">
     </label>
@@ -139,11 +150,13 @@
 
   <!-- Busca -->
   <section class="view" data-view="search" hidden>
-    <h2 class="view-h">Buscar no livro</h2>
-    <label class="search-box">
-      <span class="sr-only">Buscar no livro inteiro</span>
-      <input type="search" id="search-input" placeholder="Ex.: imposto do segundo ano…" autocomplete="off">
-    </label>
+    <h2 class="view-h">Qual é o problema?</h2>
+    <p class="view-intro">Escreva o problema com as suas palavras, uma palavra japonesa ou o número do capítulo. A busca funciona sem internet e nada do que você digita sai do aparelho.</p>
+    <form class="problem-search" id="search-form">
+      <label class="sr-only" for="search-input">Qual é o problema?</label>
+      <input type="search" id="search-input" placeholder="Ex.: chegou uma carta da prefeitura" autocomplete="off">
+      <button type="submit" class="btn primary">🔍 Buscar</button>
+    </form>
     <p class="view-intro" id="search-note"></p>
     <div id="search-results"></div>
   </section>
@@ -247,7 +260,7 @@
       <button type="button" class="menu-item" data-goto="terms"><span aria-hidden="true">📄</span> Termos de uso</button>
       <button type="button" class="menu-item" data-goto="settings"><span aria-hidden="true">⚙️</span> Ajustes</button>
     </div>
-    <p class="app-footer" id="more-footer"></p>
+    <footer class="app-footer"><div class="tree-mark" aria-hidden="true"></div><p class="footer-phrase">Valorizando cada momento.</p><span class="footer-version"></span></footer>
   </section>
 </main>
 
