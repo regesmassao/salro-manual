@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.4.0'; // completa a v1.3.0 com a Etapa 1; publicada 23/12/2026 com aprovação do Reges
+const APP_VERSION = '1.4.1'; // completa a v1.3.0 com a Etapa 1; ícone isotipo novo 23/12/2026
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
