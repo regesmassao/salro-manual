@@ -58,6 +58,18 @@
 <main id="main">
   <!-- Início -->
   <section class="view" data-view="home">
+    <div class="card etapa1-card">
+      <p class="card-label">Etapa 1 — comece aqui</p>
+      <h2 class="etapa1-title">Quais documentos eu junto primeiro?</h2>
+      <p class="etapa1-help">Toque no seu caso. Abre a lista de documentos daquele caminho, para marcar item por item. Fica salvo neste aparelho.</p>
+      <div class="etapa1-grid" role="group" aria-label="Etapa 1: documentos pelo seu caso">
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-nisei"><span class="etapa1-name">Nisei</span><span class="etapa1-sub">Filho(a) de japonês</span></button>
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-sansei"><span class="etapa1-name">Sansei</span><span class="etapa1-sub">Neto(a) de japonês</span></button>
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-yonsei"><span class="etapa1-name">Yonsei</span><span class="etapa1-sub">Bisneto(a) de japonês</span></button>
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-working-holiday"><span class="etapa1-name">Working Holiday</span><span class="etapa1-sub">Sem descendência · 18 a 30 anos</span></button>
+      </div>
+      <p class="etapa1-note">Mapa baseado nas fontes oficiais do Japão consultadas em 23/12/2026. Não é promessa de visto: quem decide é o governo japonês.</p>
+    </div>
     <div class="card home-search-card">
       <p class="problem-q">Qual é o problema?</p>
       <p class="problem-help">Escreva com as suas palavras. O Manual leva você direto à parte que resolve.</p>
@@ -131,6 +143,7 @@
   <section class="view" data-view="checklist" hidden>
     <button type="button" class="btn small ghost back-btn" data-goto="checklists">‹ Voltar</button>
     <h2 class="reader-title" id="checklist-title"></h2>
+    <div id="checklist-intro"></div>
     <p class="progress-text" id="checklist-progress"></p>
     <div id="checklist-items"></div>
     <button type="button" class="btn danger-ghost" id="checklist-reset">Recomeçar esta lista</button>
@@ -212,7 +225,7 @@
     <div class="card" id="unlock-card">
       <p class="card-label">Conteúdo completo</p>
       <div id="unlock-locked">
-        <p>Você está vendo a amostra grátis: o Capítulo 1, a checklist “Antes de embarcar” e parte do glossário. Para liberar o livro inteiro, digite o código pessoal que você recebeu na compra.</p>
+        <p>Você está vendo a amostra grátis: a Etapa 1 de documentos, o Capítulo 1, a checklist “Antes de embarcar” e parte do glossário. Para liberar o livro inteiro, digite o código pessoal que você recebeu na compra.</p>
         <label class="field"><span>Código pessoal</span>
           <input type="text" id="unlock-input" placeholder="Digite o código" autocomplete="off" autocapitalize="characters">
         </label>
