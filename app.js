@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.3.0'; // publicado 2026-12-20 com OK do Reges (antecipado)
+const APP_VERSION = '1.4.0'; // completa a v1.3.0 com a Etapa 1; publicada 23/12/2026 com aprovação do Reges
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -125,7 +125,7 @@ const syncState = { busy: false, failed: false, remoteAt: null, lastPullAt: 0,
 
 function defaultUser() {
   return { v: 1, moment: null, fontSize: 'normal', unlocked: false, onboarded: false,
-           read: {}, checks: {}, favs: {}, lastRead: null, updatedAt: 0 };
+           read: {}, checks: {}, favs: {}, lastRead: null, etapaPath: null, updatedAt: 0 };
 }
 function loadUser() {
   try {
@@ -173,7 +173,7 @@ function chapterByN(n) { return book ? book.chapters.find((c) => c.n === n) || n
 function chapterById(id) { return book ? book.chapters.find((c) => c.id === id) || null : null; }
 function isChapterFree(ch) { return !!ch && (ch.free || user.unlocked); }
 function isTermFree(term) { return user.unlocked || !!term.cap1; }
-function isChecklistFree(cl) { return user.unlocked || cl.id === FREE_CHECKLIST; }
+function isChecklistFree(cl) { return user.unlocked || cl.id === FREE_CHECKLIST || cl.id.indexOf('etapa1-') === 0; } // Etapa 1 (básico da lei) é a primeira coisa do usuário: grátis
 function sectionRead(secId) { const e = user.read[secId]; return !!(e && e.on); }
 function chapterProgress(ch) {
   if (!ch || !ch.sections.length) return 0;
@@ -427,6 +427,7 @@ function renderHome() {
     $('#home-continue-title').textContent = 'Capítulo ' + ch.n + ' — ' + ch.title;
     cont.hidden = false;
   } else { cont.hidden = true; }
+  $all('[data-etapa-path]').forEach((b) => b.classList.toggle('selected', b.getAttribute('data-etapa-path') === user.etapaPath));
   renderHomeWindows();
   renderHomeProblems();
   renderFooters();
@@ -660,6 +661,12 @@ function openChecklist(id) {
   currentChecklist = cl;
   showView('checklist');
   $('#checklist-title').textContent = cl.title;
+  const intro = $('#checklist-intro');
+  if (intro) {
+    intro.innerHTML = (cl.intro ? '<p class="etapa1-intro">' + esc(cl.intro) + '</p>' : '') +
+      (cl.warning ? '<p class="etapa1-warning">⚠️ ' + esc(cl.warning) + '</p>' : '') +
+      (cl.sourceUrl ? '<p class="etapa1-source"><a href="' + esc(cl.sourceUrl) + '" target="_blank" rel="noopener">' + esc(cl.sourceLabel || 'Fonte oficial') + ' ↗</a></p>' : '');
+  }
   const wrap = $('#checklist-items');
   wrap.innerHTML = cl.items.map((it) => {
     const on = !!(user.checks[it.id] && user.checks[it.id].v);
@@ -1037,6 +1044,13 @@ function initStatic() {
 function initEvents() {
   $all('#tabbar button').forEach((b) => b.addEventListener('click', () => { viewStack = []; showView(b.getAttribute('data-tab'), false); }));
   wireGoto(document);
+  $all('[data-etapa-path]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-etapa-path');
+    user.etapaPath = id; // toque marcado em outra cor + lembra o caminho escolhido
+    $all('[data-etapa-path]').forEach((x) => x.classList.toggle('selected', x === b));
+    changed();
+    openChecklist(id);
+  }));
   $('#home-change-moment').addEventListener('click', () => showView('settings'));
   $('#home-continue-btn').addEventListener('click', () => {
     if (user.lastRead) openChapter(chapterById(user.lastRead.ch).n, { secId: user.lastRead.sec });
