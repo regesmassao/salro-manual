@@ -1,5 +1,5 @@
 /* Salro Manual — Brasileiro no Japão · redistribuição celular 2026-12-20 (cópia adiantada, NÃO publicada)
-   Proporção da casa: creme papel dominante, marinho nos títulos e na faixa do topo,
+   Proporção da casa: papel branco claro dominante, marinho nos títulos e na faixa do topo,
    dourado só em detalhe pequeno, acento Vermelho Japão #E60012 só no detalhe
    (selo do capítulo, número do passo, barra de progresso, botão próximo, aba ativa).
    Sem vidro, sem gradiente. Leigo primeiro: alvo de toque grande, texto legível. */
@@ -8,23 +8,23 @@
    os mesmos nomes e trocar só --acento-do-app. Acento do Manual = Vermelho
    Japão #E60012, SÓ detalhe (selo, número do passo, barra, aba ativa, foco);
    nunca texto longo, nunca fundo grande, nunca valor de dinheiro.
-   Base da casa: marinho #091835 + creme papel. */
+   Base da casa: marinho #091835 + papel branco claro. */
 :root{
   --marinho-casa:#091835;
   --marinho-acao-hover:#16305f;
-  --fundo-papel:#FFF6E3;
-  --fundo-papel-claro:#FFFBF0;
-  --superficie-cartao:#FFFDF7;
-  --linha-cartao:#E7D9B8;
-  --creme-casa:#FBE5BF;
+  --fundo-papel:#F7F9FC;
+  --fundo-papel-claro:#FFFFFF;
+  --superficie-cartao:#FFFFFF;
+  --linha-cartao:#D9E2F0;
+  --creme-casa:#FFFFFF;
   --dourado-detalhe:#C9A227;
   --acento-do-app:#E60012;
   --acento-do-app-pressionado:#B8000E;
   --texto-principal:#1B2A4A;
   --texto-secundario:#54658A;
-  --texto-sobre-marinho:#FBE5BF;
+  --texto-sobre-marinho:#FFFFFF;
   --texto-sobre-marinho-secundario:#C7D2EA;
-  --trilho-progresso:#EFE0BC;
+  --trilho-progresso:#DCE6F2;
   --perigo-texto:#B42318;
   --sucesso-texto:#137333;
   --valor-negativo:#F87171;
@@ -33,7 +33,7 @@
   --acao-principal-texto:var(--creme-casa);
   --foco:var(--acento-do-app);
   --confirmacao:var(--sucesso-texto);
-  --aviso-fundo:#FFF3D6;
+  --aviso-fundo:#FFF8E1;
   --aviso-texto:#8A6D00;
   --aviso-sobre-marinho:#FCD34D;
   --destaque-busca:#FFE9A8;
@@ -467,7 +467,7 @@ body.font-large .reader-section h3{font-size:22px}
 .etapa1-source a{color:var(--marinho-casa);font-weight:700}
 /* Toque marcado em outra cor (regra 2026-12-21): selecionado fica visível,
    não só no instante do toque. Acento só no detalhe, nunca fundo grande. */
-.etapa1-path.selected{border-color:var(--acento-do-app);box-shadow:inset 0 0 0 2px var(--acento-do-app);background:#FFF1E8}
+.etapa1-path.selected{border-color:var(--acento-do-app);box-shadow:inset 0 0 0 2px var(--acento-do-app);background:#FDF0EE}
 .etapa1-path.selected .etapa1-name{color:var(--acento-do-app)}
 .etapa1-direct{font-size:14.5px;font-weight:700;color:var(--marinho-casa);margin:14px 0 8px}
 .etapa1-check{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;
@@ -505,7 +505,7 @@ body.font-large .reader-section h3{font-size:22px}
 .diag-nav{display:flex;gap:10px;margin-top:18px}
 .diag-nav-btn{flex:1;border-radius:var(--raio-cartao);padding:16px 12px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;min-height:60px}
 .diag-nav-btn.next{background:var(--marinho-casa);border:2px solid var(--marinho-casa);color:var(--creme-casa)}
-.diag-nav-btn.next:disabled{background:#CFC4A6;border-color:#CFC4A6;color:#6B6250;cursor:not-allowed}
+.diag-nav-btn.next:disabled{background:#C3CFE0;border-color:#C3CFE0;color:#54658A;cursor:not-allowed}
 .diag-nav-btn.back{background:var(--superficie-cartao);color:var(--marinho-casa);border:2px solid var(--marinho-casa);flex:0 0 34%}
 .diag-hint{font-size:14px;color:var(--texto-secundario);line-height:1.5;margin:14px 0 0}
 .diag-result-head{background:var(--marinho-casa);border-radius:var(--raio-cartao);padding:18px 16px;
@@ -582,7 +582,7 @@ button:active{outline:2px solid var(--acento-do-app);outline-offset:1px}
 .window-tile .w-ico .salro-ico{width:46px;height:46px}
 .menu-item>span .salro-ico{width:34px;height:34px}
 #tabbar button .salro-ico{width:27px;height:27px;vertical-align:0}
-#tabbar button.active{color:var(--acento-do-app);background:#FFF1E8}
+#tabbar button.active{color:var(--acento-do-app);background:#FDF0EE}
 #tabbar button.active .salro-ico{box-shadow:0 0 0 2.5px var(--acento-do-app);border-radius:30%}
 .fav-btn .salro-ico{width:27px;height:27px;vertical-align:-7px}
 .ch-lock .salro-ico{width:24px;height:24px;vertical-align:-6px}
@@ -592,7 +592,7 @@ button:active{outline:2px solid var(--acento-do-app);outline-offset:1px}
 button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 button,.chapter-row,.result-row,.menu-item,.problem-card,.radio-item,.window-tile,.etapa1-path,.diag-opt,.fav-btn{transition:transform 160ms ease-out,background-color 160ms ease-out,box-shadow 160ms ease-out,border-color 160ms ease-out}
 button:active,.chapter-row:active,.result-row:active,.menu-item:active,.problem-card:active,.radio-item:active,.window-tile:active,.etapa1-path:active,.diag-opt:active,.fav-btn:active{transform:scale(.98);outline:2.5px solid var(--acento-do-app);outline-offset:1px;box-shadow:0 0 0 4px rgba(230,0,18,.14)}
-.window-tile[aria-expanded="true"],.menu-item.selected,.fav-btn.on{border-color:var(--acento-do-app);box-shadow:inset 0 0 0 1.5px var(--acento-do-app);background:#FFF7EF}
+.window-tile[aria-expanded="true"],.menu-item.selected,.fav-btn.on{border-color:var(--acento-do-app);box-shadow:inset 0 0 0 1.5px var(--acento-do-app);background:#F7F9FC}
 
 /* v1.11 exemplo simplificado — janelinha opção 3 só onde faz sentido */
 button,a,input,textarea,label.field,.etapa1-path,.window-tile,.problem-item,.chapter-item,.check-item{-webkit-tap-highlight-color:transparent}
@@ -607,7 +607,7 @@ button:active,a:active,.etapa1-path:active,.window-tile:active,.problem-item:act
 .conta-compacta .conta-foto{height:110px}
 .sheet-backdrop{position:fixed;inset:0;background:rgba(9,24,53,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center}
 .sheet-backdrop[hidden]{display:none}
-.sheet{background:#FFFDF7;width:100%;max-width:560px;max-height:88dvh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(9,24,53,.35);animation:sheetUp 260ms ease}
+.sheet{background:#FFFFFF;width:100%;max-width:560px;max-height:88dvh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(9,24,53,.35);animation:sheetUp 260ms ease}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 .sheet-grab{width:44px;height:5px;border-radius:99px;background:#C9A227;margin:2px auto 10px}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
