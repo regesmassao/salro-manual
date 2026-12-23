@@ -4,13 +4,27 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.5.0'; // Etapa 1 ganha o diagnóstico "Descubra seu caminho" (16 perguntas, grátis); isotipo/ícone da v1.4.1 preservados
+const APP_VERSION = '1.6.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
 const LS_DIRTY = 'sm-dirty';
 const LS_TERMS = 'sm-terms-ack'; // aviso de Termos visto neste aparelho (local, não sincroniza)
 const LS_LAST_SYNC = 'sm-last-sync'; // hora da última sincronização confirmada (selo)
+
+/* Contador anônimo (Cloudflare Worker+D1, v1.6.0): só evento+caminho+versão,
+   sem nome, sem id de pessoa, sem valor. Fire-and-forget: se falhar, Manual segue. */
+const SALRO_CONTADOR = 'https://salro-contador.salro.workers.dev';
+const CONTADOR_CAMINHOS = {'etapa1-nisei':'nisei','etapa1-sansei':'sansei','etapa1-yonsei':'yonsei','etapa1-working-holiday':'working-holiday','wh':'working-holiday','sem':'sem-caminho'};
+function salroEvento(evento, caminho){
+  try{ fetch(SALRO_CONTADOR+'/evento',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({evento:evento,caminho:CONTADOR_CAMINHOS[caminho]||caminho||'',versao:APP_VERSION}),keepalive:true}).catch(function(){}); }catch(e){}
+}
+async function salroFeedback(texto){
+  const r=await fetch(SALRO_CONTADOR+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({texto:texto,versao:APP_VERSION})});
+  if(!r.ok) throw new Error('feedback nao enviado');
+}
 
 const MOMENTS = [
   { id: 'brasil',  name: 'Ainda no Brasil — planejando',        chapters: [1, 10, 11] },
@@ -487,6 +501,7 @@ function openChapter(n, opts) {
   if (!ch) return;
   if (!isChapterFree(ch)) { toast('Este capítulo faz parte do conteúdo completo.'); showView('settings'); return; }
   currentChapter = ch;
+  salroEvento('capitulo_abriu','');
   showView('reader');
   $('#reader-back').textContent = opts.fromSearch ? '‹ Voltar à busca' : '‹ Voltar';
   $('#reader-title').textContent = 'Capítulo ' + ch.n + ' — ' + ch.title;
@@ -768,7 +783,9 @@ const DIAG_CHECKLIST = {
 let diagAnswers = {};
 let diagStep = 0;        // 0..15 pergunta atual; 16 = resultado
 let diagSelected = null;
+let diagContouResultado = false;
 function startDiagnostico() {
+  salroEvento('etapa1_abriu',''); salroEvento('diagnostico_comecou',''); diagContouResultado=false;
   showView('diagnostico');
 }
 function renderDiagnostico() {
@@ -845,6 +862,7 @@ function renderDiagQuestion() {
 }
 function renderDiagResult() {
   const r = diagComputeResult(diagAnswers);
+  if(!diagContouResultado){ diagContouResultado=true; salroEvento('diagnostico_terminou', r.cat); }
   const cl = DIAG_CHECKLIST[r.cat] || null;
   let h = '<p class="diag-kicker">Etapa 1 — Descubra seu caminho · grátis</p>' +
     '<div class="diag-result-head"><div class="tree-mark" aria-hidden="true"></div><div>' +
@@ -912,6 +930,7 @@ function openChecklist(id) {
   const cl = book.checklists.find((x) => x.id === id);
   if (!cl) return;
   currentChecklist = cl;
+  salroEvento('checklist_abriu', id);
   showView('checklist');
   $('#checklist-title').textContent = cl.title;
   const intro = $('#checklist-intro');
@@ -1298,11 +1317,27 @@ function initEvents() {
   $all('#tabbar button').forEach((b) => b.addEventListener('click', () => { viewStack = []; showView(b.getAttribute('data-tab'), false); }));
   wireGoto(document);
   $('#diag-start').addEventListener('click', startDiagnostico);
+  var fbBtn=$('#o-que-faltou-btn'), fbBox=$('#o-que-faltou-box');
+  if(fbBtn&&fbBox) fbBtn.addEventListener('click',function(){
+    fbBox.hidden=!fbBox.hidden; fbBtn.classList.toggle('selected',!fbBox.hidden);
+    fbBtn.setAttribute('aria-expanded',String(!fbBox.hidden));
+    if(!fbBox.hidden){ salroEvento('o_que_faltou_abriu',''); var t=$('#o-que-faltou-texto'); if(t)t.focus(); }
+  });
+  var fbSend=$('#o-que-faltou-enviar');
+  if(fbSend) fbSend.addEventListener('click',async function(){
+    var t=$('#o-que-faltou-texto'), m=$('#o-que-faltou-msg'), texto=(t.value||'').trim();
+    if(texto.length<3){ m.textContent='Escreva um pouquinho mais, para a gente entender.'; m.className='msg err'; return; }
+    fbSend.disabled=true; fbSend.classList.add('selected'); m.textContent='Enviando…'; m.className='msg';
+    try{ await salroFeedback(texto.slice(0,1000)); t.value=''; m.textContent='✓ Recebido. Obrigado! É assim que o Manual melhora.'; m.className='msg ok'; }
+    catch(e){ m.textContent='Não foi possível enviar agora. Confira a internet e toque em Enviar de novo.'; m.className='msg err'; }
+    fbSend.disabled=false;
+  });
   $all('[data-etapa-path]').forEach((b) => b.addEventListener('click', () => {
     const id = b.getAttribute('data-etapa-path');
     user.etapaPath = id; // toque marcado em outra cor + lembra o caminho escolhido
     $all('[data-etapa-path]').forEach((x) => x.classList.toggle('selected', x === b));
     changed();
+    salroEvento('etapa1_abriu', id);
     openChecklist(id);
   }));
   $('#home-change-moment').addEventListener('click', () => showView('settings'));
@@ -1397,6 +1432,7 @@ function initEvents() {
     return;
   }
   initStatic();
+  salroEvento('manual_abriu','');
   applyUserToUI();
   if (!user.onboarded) showOnboarding();
   else showView('home', false);

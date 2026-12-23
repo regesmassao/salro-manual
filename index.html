@@ -104,6 +104,18 @@
       <div class="progress-track" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" id="home-progress-track"><div class="progress-fill" id="home-progress-fill"></div></div>
       <p class="progress-text" id="home-progress-text">0% lido</p>
     </div>
+    <div class="card o-que-faltou-card">
+      <p class="card-label">O que faltou?</p>
+      <p class="o-que-faltou-help">Não achou uma resposta, ou algo ficou confuso? Conte aqui. Vai sem seu nome — só o texto, para melhorar o Manual.</p>
+      <button type="button" class="btn primary block" id="o-que-faltou-btn" aria-expanded="false">✍️ Contar o que faltou</button>
+      <div id="o-que-faltou-box" hidden>
+        <label class="field"><span>O que faltou ou ficou confuso?</span>
+          <textarea id="o-que-faltou-texto" rows="4" maxlength="1000" placeholder="Ex.: não achei como pedir o koseki"></textarea>
+        </label>
+        <button type="button" class="btn primary block" id="o-que-faltou-enviar">Enviar</button>
+        <p class="msg" id="o-que-faltou-msg" role="status"></p>
+      </div>
+    </div>
     <div id="terms-notice" class="terms-notice" hidden>
       <p>Bem-vindo ao Salro Manual. Ao usar o app, você concorda com os <strong>Termos de Uso</strong>.</p>
       <div class="btn-row">
