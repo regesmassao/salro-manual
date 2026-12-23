@@ -4,7 +4,8 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.9.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.10.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -61,9 +62,9 @@ function contaUI(){
   let ultimoAcesso=''; try{ ultimoAcesso=localStorage.getItem(LS_ULTIMO_ACESSO)||''; }catch(e){}
   if(ultimo) ultimo.hidden=!(ultimoAcesso==='email'||(c&&c.email));
   if(c&&c.email){ st.textContent='Você está na conta '+c.email+'. Seu progresso é guardado automaticamente.';
-    btn.textContent='👤 Minha conta'; if(sair)sair.hidden=false; }
+    btn.innerHTML=ico('account','inline')+' Minha conta'; if(sair)sair.hidden=false; }
   else { st.textContent='Sem conta, o Manual funciona normal neste celular. Com conta grátis, seu progresso fica guardado e volta se você trocar de celular.';
-    btn.textContent='👤 Entrar ou criar conta grátis'; if(sair)sair.hidden=true; }
+    btn.innerHTML=ico('account','inline')+' Entrar ou criar conta grátis'; if(sair)sair.hidden=true; }
 }
 function initConta(){
   const btn=$('#conta-btn'), box=$('#conta-box'); if(!btn||!box) return;
@@ -133,7 +134,7 @@ const STORYBOARDS = {
         toque: 'Envie para o banco lá no Brasil.',
         resultado: 'A taxa é pequena e já vem informada no ato da transferência. No relato deste Manual, cai em segundos.' }
     ],
-    pending: '⚠️ Confirmação pendente: os nomes dos botões na tela do ATM ainda não foram conferidos visualmente. Por isso nenhum nome de botão do ATM está escrito aqui — na hora, leia a tela do ATM com calma e confirme o valor antes de concluir o depósito.'
+    pending: 'Confirmação pendente: os nomes dos botões na tela do ATM ainda não foram conferidos visualmente. Por isso nenhum nome de botão do ATM está escrito aqui — na hora, leia a tela do ATM com calma e confirme o valor antes de concluir o depósito.'
   }
 };
 function storyboardHtml(secId) {
@@ -149,7 +150,7 @@ function storyboardHtml(secId) {
       '<div class="sb-row sb-touch"><dt>Toque</dt><dd>' + esc(f.toque) + '</dd></div>' +
       '<div class="sb-row"><dt>Resultado</dt><dd>' + esc(f.resultado) + '</dd></div>' +
       '</dl></div>').join('') +
-    (sb.pending ? '<p class="sb-pending">' + esc(sb.pending) + '</p>' : '') +
+    (sb.pending ? '<p class="sb-pending">' + ico('warning','inline') + ' ' + esc(sb.pending) + '</p>' : '') +
     '</div>';
 }
 /* Etiqueta por momento (estudo 9 sites, Inspora): uma etiqueta só, no topo da
@@ -167,11 +168,11 @@ function renderFooters() {
    reusando só capítulos que já existem — nenhum conteúdo novo. Tocar abre só os
    capítulos daquela janelinha; o sumário completo continua na aba Capítulos. */
 const HOME_WINDOWS = [
-  { id: 'cheguei-agora',    icon: '🛬', name: 'Cheguei agora',    chapters: [2, 7, 9] },
-  { id: 'primeiro-emprego', icon: '💼', name: 'Primeiro emprego', chapters: [4, 6] },
-  { id: 'moradia',          icon: '🏠', name: 'Moradia',          chapters: [3, 8] },
-  { id: 'dinheiro',         icon: '💴', name: 'Dinheiro',         chapters: [5, 11] },
-  { id: 'documentos',       icon: '🪪', name: 'Documentos',       chapters: [1, 2, 12] }
+  { id: 'cheguei-agora',    icon: 'arrived', name: 'Cheguei agora',    chapters: [2, 7, 9] },
+  { id: 'primeiro-emprego', icon: 'job', name: 'Primeiro emprego', chapters: [4, 6] },
+  { id: 'moradia',          icon: 'home', name: 'Moradia',          chapters: [3, 8] },
+  { id: 'dinheiro',         icon: 'money', name: 'Dinheiro',         chapters: [5, 11] },
+  { id: 'documentos',       icon: 'documents', name: 'Documentos',       chapters: [1, 2, 12] }
 ];
 
 const ABOUT_HTML = [
@@ -422,24 +423,24 @@ function updateConnStatus() {
     : '';
   let pillText, pillClass, msg, msgClass;
   if (!connReady()) {
-    pillText = '☁️ nuvem não ligada'; pillClass = 'sync-pill off';
+    pillText = ico('cloud','inline') + ' nuvem não ligada'; pillClass = 'sync-pill off';
     msg = 'Nuvem não configurada.'; msgClass = 'msg';
   } else if (syncState.busy) {
-    pillText = '☁️ sincronizando…'; pillClass = 'sync-pill busy';
+    pillText = ico('cloud','inline') + ' sincronizando…'; pillClass = 'sync-pill busy';
     msg = 'Sincronizando…'; msgClass = 'msg';
   } else if (isDirty()) {
-    pillText = syncState.failed ? '⚠️ pendente — tento de novo' : '☁️ pendente — enviando já já';
+    pillText = syncState.failed ? ico('warning','inline') + ' pendente — tento de novo' : ico('cloud','inline') + ' pendente — enviando já já';
     pillClass = 'sync-pill warn';
     msg = syncState.failed ? 'Alterações aguardando envio (sem conexão com a ponte — tento de novo sozinho).' : 'Alterações aguardando envio.';
     msgClass = 'msg';
   } else if (hhmm) {
-    pillText = '☁️ sincronizado · ' + hhmm; pillClass = 'sync-pill ok';
+    pillText = ico('cloud','inline') + ' sincronizado · ' + hhmm; pillClass = 'sync-pill ok';
     msg = 'Sincronizado às ' + hhmm + '.'; msgClass = 'msg ok';
   } else {
-    pillText = '☁️ nuvem ligada'; pillClass = 'sync-pill ok';
+    pillText = ico('cloud','inline') + ' nuvem ligada'; pillClass = 'sync-pill ok';
     msg = 'Nuvem configurada.'; msgClass = 'msg';
   }
-  if (pill) { pill.textContent = pillText; pill.className = pillClass; }
+  if (pill) { pill.innerHTML = pillText; pill.className = pillClass; }
   if (el) { el.textContent = msg; el.className = msgClass; }
 }
 
@@ -472,7 +473,7 @@ function goBack() {
 function chapterRowHtml(ch) {
   const free = isChapterFree(ch);
   const pct = chapterProgress(ch);
-  const right = !free ? '<span class="ch-lock" aria-label="Conteúdo completo">🔒</span>'
+  const right = !free ? '<span class="ch-lock" aria-label="Conteúdo completo">' + ico('lock') + '</span>'
     : (pct === 100 ? '<span class="ch-done" aria-label="Capítulo lido">✓</span>' : '');
   const meta = !free ? 'Conteúdo completo' : (pct > 0 ? pct + '% lido' : 'Não iniciado');
   return '<button type="button" class="chapter-row" data-open-chapter="' + ch.n + '">' +
@@ -527,7 +528,7 @@ function renderEtapa1Progresso(){
   const lem=localStorage.getItem('sm-lembrete-etapa1');
   const msg=$('#etapa1-lembrete-msg');
   if(msg&&lem&&Number(lem)<=Date.now()&&proximo)
-    msg.textContent='🔔 Lembrete: hoje é dia de juntar o próximo documento da Etapa 1.';
+    msg.innerHTML=ico('bell','inline')+' Lembrete: hoje é dia de juntar o próximo documento da Etapa 1.';
 }
 function initEtapa1Progresso(){
   const abrir=$('#etapa1-abrir'), lem=$('#etapa1-lembrete');
@@ -572,7 +573,7 @@ function renderHomeWindows() {
   grid.innerHTML = HOME_WINDOWS.map((w, i) =>
     '<button type="button" class="window-tile' + (i === HOME_WINDOWS.length - 1 ? ' wide' : '') + '"' +
     ' data-home-window="' + w.id + '" aria-expanded="' + (openWindowId === w.id ? 'true' : 'false') + '">' +
-    '<span class="w-ico" aria-hidden="true">' + w.icon + '</span>' +
+    '<span class="w-ico" aria-hidden="true">' + ico(w.icon) + '</span>' +
     '<span class="w-name">' + esc(w.name) + '</span>' +
     '<span class="w-meta">Capítulos ' + w.chapters.join(' · ') + '</span></button>'
   ).join('');
@@ -585,7 +586,7 @@ function renderHomeWindows() {
   const w = HOME_WINDOWS.find((x) => x.id === openWindowId);
   if (!w) { panel.hidden = true; panel.innerHTML = ''; return; }
   panel.hidden = false;
-  panel.innerHTML = '<h3>' + w.icon + ' ' + esc(w.name) + '</h3>' +
+  panel.innerHTML = '<h3>' + ico(w.icon,'inline') + ' ' + esc(w.name) + '</h3>' +
     w.chapters.map((n) => { const ch = chapterByN(n); return ch ? chapterRowHtml(ch) : ''; }).join('');
   wireChapterRows(panel);
 }
@@ -599,7 +600,7 @@ function renderChapters() {
   }).join('');
   html += '<div class="moment-block"><h3>Sempre à mão — referência</h3>' +
     chapterRowHtml(chapterByN(12)) +
-    '<button type="button" class="chapter-row" data-goto-folha="1"><span class="ch-n seal-soft">✈️</span><span class="ch-main"><span class="ch-title">A folha do avião</span><span class="ch-meta">' + (user.unlocked ? 'A última página do livro' : 'Conteúdo completo') + '</span></span>' + (user.unlocked ? '' : '<span class="ch-lock">🔒</span>') + '</button></div>';
+    '<button type="button" class="chapter-row" data-goto-folha="1"><span class="ch-n seal-soft">✈️</span><span class="ch-main"><span class="ch-title">A folha do avião</span><span class="ch-meta">' + (user.unlocked ? 'A última página do livro' : 'Conteúdo completo') + '</span></span>' + (user.unlocked ? '' : '<span class="ch-lock">' + ico('lock') + '</span>') + '</button></div>';
   ml.innerHTML = html;
   wireChapterRows(ml);
   const folhaBtn = $('[data-goto-folha]', ml);
@@ -635,7 +636,7 @@ function openChapter(n, opts) {
       ' aria-label="Marcar o passo ' + (i + 1) + ' como lido: ' + esc(title) + '">' +
       '<span class="step-head-text"><span class="step-kicker">Passo ' + (i + 1) + ' de ' + ch.sections.length + (read ? ' · lido ✓' : '') + '</span>' +
       '<h3>' + esc(title) + '</h3></span></label>' +
-      '<button type="button" class="fav-btn' + (favOn ? ' on' : '') + '" data-fav-sec="' + sec.id + '" aria-label="Favoritar esta parte">⭐</button></div>' +
+      '<button type="button" class="fav-btn' + (favOn ? ' on' : '') + '" data-fav-sec="' + sec.id + '" aria-label="Favoritar esta parte">' + ico('favorites') + '</button></div>' +
       storyboardHtml(sec.id) +
       '<div class="reader-body">' + sec.html + '</div>' +
       '</article>';
@@ -643,9 +644,9 @@ function openChapter(n, opts) {
   const extra = $('#reader-extra');
   if (ch.n === 12) {
     extra.innerHTML = '<div class="reader-extra-btns">' +
-      '<button type="button" class="btn" data-goto="glossary">📚 Abrir o glossário</button>' +
+      '<button type="button" class="btn" data-goto="glossary">' + ico('glossary','inline') + ' Abrir o glossário</button>' +
       '<button type="button" class="btn" data-goto="checklists">✅ Abrir os checklists</button>' +
-      '<button type="button" class="btn" id="reader-folha-btn">✈️ Ler a folha do avião</button></div>';
+      '<button type="button" class="btn" id="reader-folha-btn">' + ico('plane','inline') + ' Ler a folha do avião</button></div>';
     wireGoto(extra);
     $('#reader-folha-btn').addEventListener('click', openFolha);
   } else { extra.innerHTML = ''; }
@@ -1029,7 +1030,7 @@ function renderChecklists() {
   wrap.innerHTML = book.checklists.map((cl) => {
     const free = isChecklistFree(cl);
     const done = cl.items.filter((it) => user.checks[it.id] && user.checks[it.id].v).length;
-    const right = !free ? '<span class="ch-lock">🔒</span>' : (done === cl.items.length ? '<span class="ch-done">✓</span>' : '');
+    const right = !free ? '<span class="ch-lock">' + ico('lock') + '</span>' : (done === cl.items.length ? '<span class="ch-done">✓</span>' : '');
     const meta = !free ? 'Conteúdo completo' : done + ' de ' + cl.items.length + ' feitos · ' + esc(cl.ref);
     return '<button type="button" class="chapter-row" data-open-checklist="' + cl.id + '"><span class="ch-n seal-soft">✅</span>' +
       '<span class="ch-main"><span class="ch-title">' + esc(cl.title) + '</span><span class="ch-meta">' + meta + '</span></span>' + right + '</button>';
@@ -1051,7 +1052,7 @@ function openChecklist(id) {
   const intro = $('#checklist-intro');
   if (intro) {
     intro.innerHTML = (cl.intro ? '<p class="etapa1-intro">' + esc(cl.intro) + '</p>' : '') +
-      (cl.warning ? '<p class="etapa1-warning">⚠️ ' + esc(cl.warning) + '</p>' : '') +
+      (cl.warning ? '<p class="etapa1-warning">' + ico('warning','inline') + ' ' + esc(cl.warning) + '</p>' : '') +
       (cl.sourceUrl ? '<p class="etapa1-source"><a href="' + esc(cl.sourceUrl) + '" target="_blank" rel="noopener">' + esc(cl.sourceLabel || 'Fonte oficial') + ' ↗</a></p>' : '');
   }
   const wrap = $('#checklist-items');
@@ -1097,7 +1098,7 @@ function termCardHtml(term) {
     '<span class="term-romaji">' + esc(term.name) + '</span>' +
     '<span class="term-short"> — ' + esc(short) + '</span></span>' +
     '<span class="term-chevron" aria-hidden="true">›</span></button>' +
-    (free ? '<button type="button" class="fav-btn' + (favOn ? ' on' : '') + '" data-fav-term="' + esc(term.name) + '" aria-label="Favoritar este termo">⭐</button>' : '<span class="ch-lock">🔒</span>') +
+    (free ? '<button type="button" class="fav-btn' + (favOn ? ' on' : '') + '" data-fav-term="' + esc(term.name) + '" aria-label="Favoritar este termo">' + ico('favorites') + '</button>' : '<span class="ch-lock">' + ico('lock') + '</span>') +
     '</div>' +
     '<p class="term-desc" hidden>' + (free ? esc(term.desc) : 'Parte do conteúdo completo.') + '</p></div>';
 }
@@ -1193,7 +1194,7 @@ function problemaRowHtml(p, i) {
   const ch = chapterByN(p.destino.capitulo);
   const locked = ch && !isChapterFree(ch) && !p.destino.view;
   return '<button type="button" class="result-row problem" data-problema="' + esc(p.id) + '">' +
-    '<span class="r-title">' + esc(p.problema) + (locked ? ' 🔒' : '') + '</span>' +
+    '<span class="r-title">' + esc(p.problema) + (locked ? ' ' + ico('lock','inline') : '') + '</span>' +
     '<span class="r-text">' + esc(p.resumo) + '</span>' +
     '<span class="r-where">Vai para: ' + esc(problemaDestinoLabel(p)) + (locked ? ' · conteúdo completo' : '') + '</span></button>';
 }
@@ -1224,7 +1225,7 @@ function renderHomeProblems() {
     const ch = chapterByN(p.destino.capitulo);
     const locked = ch && !isChapterFree(ch) && !p.destino.view;
     return '<button type="button" class="problem-card" data-problema="' + esc(p.id) + '">' + esc(p.problema) +
-      '<span class="p-where">Capítulo ' + p.destino.capitulo + (locked ? ' 🔒' : '') + '</span></button>';
+      '<span class="p-where">Capítulo ' + p.destino.capitulo + (locked ? ' ' + ico('lock','inline') : '') + '</span></button>';
   }).join('') + '</div>';
   wireProblemas(wrap);
 }
@@ -1245,7 +1246,7 @@ function renderSearch() {
   const qRaw = (input.value || '').trim();
   const q = norm(qRaw);
   const note = $('#search-note');
-  note.textContent = user.unlocked ? '' : 'Na amostra grátis, o Capítulo 1 abre inteiro. Problema de capítulo do conteúdo completo aparece com o mapa do que ele resolve 🔒 — sem esconder que existe.';
+  note.textContent = user.unlocked ? '' : 'Na amostra grátis, o Capítulo 1 abre inteiro. Problema de capítulo do conteúdo completo aparece com o mapa do que ele resolve ' + ico('lock','inline') + ' — sem esconder que existe.';
   const wrap = $('#search-results');
   if (!q) { renderAllProblems(wrap); return; }
   if (q.length < 2) { wrap.innerHTML = '<p class="empty-note">Digite pelo menos 2 letras.</p>'; return; }
@@ -1256,7 +1257,7 @@ function renderSearch() {
   const capCh = capMatch ? chapterByN(Number(capMatch[1])) : null;
   if (capCh) {
     html += '<button type="button" class="result-row problem" data-open-chapter="' + capCh.n + '">' +
-      '<span class="r-title">Capítulo ' + capCh.n + ' — ' + esc(capCh.title) + (isChapterFree(capCh) ? '' : ' 🔒') + '</span>' +
+      '<span class="r-title">Capítulo ' + capCh.n + ' — ' + esc(capCh.title) + (isChapterFree(capCh) ? '' : ' ' + ico('lock','inline')) + '</span>' +
       '<span class="r-where">Vai para: o capítulo inteiro</span></button>';
   }
   // 1) problema curado
@@ -1285,7 +1286,7 @@ function renderSearch() {
     const parecidos = problemas.slice(0, 4);
     wrap.innerHTML = '<p class="empty-note">Não achei isso no Manual ainda. Talvez um destes problemas seja o seu:</p>' +
       parecidos.map(problemaRowHtml).join('') +
-      '<div class="search-actions"><button type="button" class="btn" data-goto="glossary">📚 Abrir o glossário</button>' +
+      '<div class="search-actions"><button type="button" class="btn" data-goto="glossary">' + ico('glossary','inline') + ' Abrir o glossário</button>' +
       '<button type="button" class="btn" data-goto="checklists">✅ Abrir os checklists</button></div>';
     wireProblemas(wrap);
     wireGoto(wrap);
@@ -1311,7 +1312,7 @@ function renderSearch() {
 function renderFavorites() {
   const wrap = $('#favorites-list');
   const ids = Object.keys(user.favs).filter((id) => user.favs[id] && user.favs[id].on);
-  if (!ids.length) { wrap.innerHTML = '<p class="empty-note">Você ainda não marcou favoritos. Ao ler um capítulo, toque na ⭐ no topo de uma parte para guardá-la aqui.</p>'; return; }
+  if (!ids.length) { wrap.innerHTML = '<p class="empty-note">Você ainda não marcou favoritos. Ao ler um capítulo, toque na ' + ico('favorites','inline') + ' no topo de uma parte para guardá-la aqui.</p>'; return; }
   wrap.innerHTML = ids.map((id) => {
     if (id.indexOf('sec:') === 0) {
       const secId = id.slice(4);
