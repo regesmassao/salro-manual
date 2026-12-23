@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.14.0'; // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.15.0'; // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -34,6 +34,22 @@ async function salroFeedback(texto){
 const SALRO_AUTH = 'https://salro-auth.salro.workers.dev';
 const LS_CONTA = 'sm-conta';
 const LS_ULTIMO_ACESSO = 'sm-ultimo-acesso'; // só o método (e-mail), nunca a senha
+
+/* Botões que respondem (v1.15, reel modelado): carregando→✓, erro treme,
+   copiado confirma. Sem segurar/arrastar (leigo idoso), sem vidro. */
+function btnOriginal(btn){ if(btn&&!btn.dataset.textoOriginal) btn.dataset.textoOriginal=btn.innerHTML; }
+function btnCarregando(btn,texto){ if(!btn)return; btnOriginal(btn); btn.disabled=true; btn.setAttribute('aria-busy','true');
+  btn.classList.remove('btn-ok','btn-erro'); btn.classList.add('btn-carregando','selected');
+  btn.innerHTML='<span class="btn-spinner" aria-hidden="true"></span> '+texto; }
+function btnPronto(btn,texto){ if(!btn)return; btnOriginal(btn); btn.disabled=false; btn.removeAttribute('aria-busy');
+  btn.classList.remove('btn-carregando','btn-erro'); btn.classList.add('btn-ok');
+  btn.innerHTML='✓ '+texto; setTimeout(()=>{ btn.innerHTML=btn.dataset.textoOriginal; btn.classList.remove('btn-ok','selected'); },1400); }
+function btnErro(btn){ if(!btn)return; btnOriginal(btn); btn.disabled=false; btn.removeAttribute('aria-busy');
+  btn.classList.remove('btn-carregando','btn-ok'); btn.innerHTML=btn.dataset.textoOriginal; tremer(btn); }
+function tremer(el){ if(!el)return; el.classList.remove('treme'); void el.offsetWidth; el.classList.add('treme');
+  setTimeout(()=>el.classList.remove('treme'),360); }
+async function copiarTexto(texto,btn){ try{ await navigator.clipboard.writeText(texto); btnPronto(btn,'Copiado'); toast('Copiado ✓'); }
+  catch(e){ btnErro(btn); toast('Não deu para copiar agora.'); } }
 function contaLer(){ try{ return JSON.parse(localStorage.getItem(LS_CONTA)||'null'); }catch(e){ return null; } }
 function contaGuardar(c){ try{ if(c){ localStorage.setItem(LS_CONTA,JSON.stringify(c)); localStorage.setItem(LS_ULTIMO_ACESSO,'email'); } else localStorage.removeItem(LS_CONTA); }catch(e){} contaUI(); }
 async function contaApi(rota, metodo, corpo){
@@ -73,22 +89,22 @@ function initConta(){
   const senha=()=>$('#conta-senha').value||'';
   btn.addEventListener('click',()=>{ contaUI(); box.hidden=!box.hidden; btn.setAttribute('aria-expanded',String(!box.hidden));
     btn.classList.toggle('selected',!box.hidden); if(!box.hidden)$('#conta-email').focus(); });
-  async function entrar(rota,okMsg){ msg('Um momento…');
+  async function entrar(rota,okMsg,btn){ msg('Um momento…'); btnCarregando(btn,rota.includes('criar')?'Criando conta…':'Entrando…');
     try{ const d=await contaApi(rota,'POST',{email:email(),senha:senha()});
-      contaGuardar({token:d.token,email:d.email}); msg(okMsg); contaSyncBaixar(); contaProdutos();
-    }catch(e){ msg(e.message); } }
-  $('#conta-entrar').addEventListener('click',()=>entrar('/conta/entrar','Pronto! Você entrou. Progresso guardado na conta.'));
-  $('#conta-criar').addEventListener('click',()=>entrar('/conta/criar','Conta criada! Seu progresso agora fica guardado.'));
-  $('#conta-esqueci').addEventListener('click',async()=>{ msg('Um momento…');
+      contaGuardar({token:d.token,email:d.email}); msg(okMsg); btnPronto(btn,rota.includes('criar')?'Conta criada':'Você entrou'); contaSyncBaixar(); contaProdutos();
+    }catch(e){ msg(e.message); btnErro(btn); tremer($('#conta-box')); } }
+  $('#conta-entrar').addEventListener('click',()=>entrar('/conta/entrar','Pronto! Você entrou. Progresso guardado na conta.',$('#conta-entrar')));
+  $('#conta-criar').addEventListener('click',()=>entrar('/conta/criar','Conta criada! Seu progresso agora fica guardado.',$('#conta-criar')));
+  $('#conta-esqueci').addEventListener('click',async()=>{ const b=$('#conta-esqueci'); msg('Um momento…'); btnCarregando(b,'Enviando código…');
     try{ const d=await contaApi('/senha/esqueci','POST',{email:email()});
-      $('#conta-reset').hidden=false; msg(d.aviso||'Confira seu e-mail.'); $('#conta-codigo').focus();
-    }catch(e){ msg(e.message); } });
-  $('#conta-redefinir').addEventListener('click',async()=>{ msg('Um momento…');
+      $('#conta-reset').hidden=false; msg(d.aviso||'Confira seu e-mail.'); btnPronto(b,'Código enviado'); $('#conta-codigo').focus();
+    }catch(e){ msg(e.message); btnErro(b); } });
+  $('#conta-redefinir').addEventListener('click',async()=>{ const b=$('#conta-redefinir'); msg('Um momento…'); btnCarregando(b,'Criando senha…');
     try{ const d=await contaApi('/senha/redefinir','POST',{email:email(),
         codigo:($('#conta-codigo').value||'').trim(),senha:$('#conta-senha-nova').value||''});
       contaGuardar({token:d.token,email:d.email}); $('#conta-reset').hidden=true;
-      msg('Senha nova criada e você já entrou.'); contaSyncBaixar();
-    }catch(e){ msg(e.message); } });
+      msg('Senha nova criada e você já entrou.'); btnPronto(b,'Senha criada'); contaSyncBaixar();
+    }catch(e){ msg(e.message); btnErro(b); tremer($('#conta-codigo')); } });
   $('#conta-sair').addEventListener('click',async()=>{
     try{ await contaApi('/conta/sair','POST',{}); }catch(e){}
     contaGuardar(null); user.unlocked=false; try{localStorage.removeItem('sm-conteudo-pago');}catch(e){} saveUser(false); msg('Você saiu. Seu progresso continua neste celular.'); setTimeout(()=>location.reload(),600); });
@@ -487,7 +503,7 @@ function chapterRowHtml(ch) {
   const pct = chapterProgress(ch);
   const right = !free ? '<span class="ch-lock" aria-label="Conteúdo completo">' + ico('lock') + '</span>'
     : (pct === 100 ? '<span class="ch-done" aria-label="Capítulo lido">✓</span>' : '');
-  const meta = !free ? 'Conteúdo completo' : (pct > 0 ? pct + '% lido' : 'Não iniciado');
+  const meta = !free ? 'Conteúdo completo — toque para saber como liberar' : (pct > 0 ? pct + '% lido' : 'Não iniciado');
   return '<button type="button" class="chapter-row" data-open-chapter="' + ch.n + '">' +
     '<span class="ch-n">' + ch.n + '</span>' +
     '<span class="ch-main"><span class="ch-title">' + esc(ch.title) + '</span>' +
@@ -498,7 +514,7 @@ function wireChapterRows(root) {
     b.addEventListener('click', () => {
       const ch = chapterByN(Number(b.getAttribute('data-open-chapter')));
       if (!ch) return;
-      if (!isChapterFree(ch)) { toast('Este capítulo faz parte do conteúdo completo.'); showView('settings'); return; }
+      if (!isChapterFree(ch)) { tremer(b); toast('Bloqueado: este capítulo é do Manual completo. Comprou? Entre com o e-mail da compra e libera sozinho.'); setTimeout(()=>showView('settings'),900); return; }
       openChapter(ch.n);
     });
   });
@@ -554,7 +570,7 @@ function initEtapa1Progresso(){
       try{ await Notification.requestPermission(); }catch(e){} }
     const msg=$('#etapa1-lembrete-msg');
     if(msg) msg.textContent='Lembrete marcado para amanhã às 9h. Ao abrir o Manual, ele aparece aqui.';
-    toast('Lembrete marcado para amanhã às 9h.'); });
+    btnPronto(lem,'Lembrete marcado'); toast('Lembrete marcado para amanhã às 9h.'); });
 }
 function renderHome() {
   const m = MOMENTS.find((x) => x.id === user.moment);
@@ -578,8 +594,8 @@ function renderHome() {
   var supSend=$('#suporte-enviar');
   if(supSend&&!supSend.dataset.ligado){ supSend.dataset.ligado='1'; supSend.addEventListener('click',async function(){
     var m=$('#suporte-msg'), texto=($('#suporte-texto').value||'').trim();
-    if(texto.length<3){ m.textContent='Escreva sua dúvida em poucas palavras.'; m.className='msg err'; return; }
-    supSend.disabled=true; supSend.classList.add('selected'); m.textContent='Enviando…'; m.className='msg';
+    if(texto.length<3){ m.textContent='Escreva sua dúvida em poucas palavras.'; m.className='msg err'; tremer($('#suporte-texto')); return; }
+    btnCarregando(supSend,'Enviando…'); m.textContent='Enviando…'; m.className='msg';
     try{
       var c=contaLer(), headers={'Content-Type':'application/json'};
       if(c&&c.token) headers.Authorization='Bearer '+c.token;
@@ -587,9 +603,8 @@ function renderHome() {
         body:JSON.stringify({email:($('#suporte-email').value||'').trim(),produto:$('#suporte-produto').value,mensagem:texto})});
       var d=await r.json().catch(function(){return{};});
       if(!r.ok) throw new Error(d.erro||'Não foi possível enviar agora.');
-      $('#suporte-texto').value=''; m.textContent='✓ '+(d.aviso||'Recebido!'); m.className='msg ok';
-    }catch(e){ m.textContent=e.message+' Confira a internet e toque em Enviar de novo.'; m.className='msg err'; }
-    supSend.disabled=false;
+      $('#suporte-texto').value=''; m.textContent='✓ '+(d.aviso||'Recebido!'); m.className='msg ok'; btnPronto(supSend,'Enviado');
+    }catch(e){ m.textContent=e.message+' Confira a internet e toque em Enviar de novo.'; m.className='msg err'; btnErro(supSend); }
   }); }
   $all('[data-etapa-path]').forEach((b) => b.classList.toggle('selected', b.getAttribute('data-etapa-path') === user.etapaPath));
   renderEtapa1Progresso();
@@ -649,7 +664,7 @@ function openChapter(n, opts) {
   opts = opts || {};
   const ch = chapterByN(n);
   if (!ch) return;
-  if (!isChapterFree(ch)) { toast('Este capítulo faz parte do conteúdo completo.'); showView('settings'); return; }
+  if (!isChapterFree(ch)) { toast('Bloqueado: este capítulo é do Manual completo. Comprou? Entre com o e-mail da compra e libera sozinho.'); showView('settings'); return; }
   currentChapter = ch;
   salroEvento('capitulo_abriu','');
   showView('reader');
@@ -676,14 +691,25 @@ function openChapter(n, opts) {
       '</article>';
   }).join('');
   const extra = $('#reader-extra');
+  extra.innerHTML = '<div class="mais-acoes"><button type="button" class="btn mais-acoes-btn" id="reader-mais" aria-expanded="false" aria-label="Mais ações deste capítulo">+ Mais ações</button>'+
+    '<div class="mais-acoes-box" id="reader-mais-box" hidden>'+
+    '<button type="button" class="btn ghost" id="reader-copiar">Copiar link do Manual</button>'+
+    '<button type="button" class="btn ghost" id="reader-buscar">Buscar um problema</button>'+
+    '<button type="button" class="btn ghost" id="reader-suporte">Falar com o suporte</button></div></div>';
+  const maisBtn=$('#reader-mais'), maisBox=$('#reader-mais-box');
+  maisBtn.addEventListener('click',()=>{ maisBox.hidden=!maisBox.hidden; maisBtn.setAttribute('aria-expanded',String(!maisBox.hidden));
+    maisBtn.classList.toggle('selected',!maisBox.hidden); maisBtn.textContent=maisBox.hidden?'+ Mais ações':'− Fechar ações'; });
+  $('#reader-copiar').addEventListener('click',(e)=>copiarTexto('https://regesmassao.github.io/salro-manual/',e.currentTarget));
+  $('#reader-buscar').addEventListener('click',()=>showView('search'));
+  $('#reader-suporte').addEventListener('click',()=>{ showView('home',false); setTimeout(()=>{ const b=$('#suporte-btn'); if(b){ b.scrollIntoView(); if($('#suporte-box').hidden)b.click(); } },80); });
   if (ch.n === 12) {
-    extra.innerHTML = '<div class="reader-extra-btns">' +
+    extra.innerHTML += '<div class="reader-extra-btns">' +
       '<button type="button" class="btn" data-goto="glossary">' + ico('glossary','inline') + ' Abrir o glossário</button>' +
       '<button type="button" class="btn" data-goto="checklists">✅ Abrir os checklists</button>' +
       '<button type="button" class="btn" id="reader-folha-btn">' + ico('plane','inline') + ' Ler a folha do avião</button></div>';
     wireGoto(extra);
     $('#reader-folha-btn').addEventListener('click', openFolha);
-  } else { extra.innerHTML = ''; }
+  }
   updateReaderProgress();
   $all('[data-fav-sec]', body).forEach((b) => b.addEventListener('click', () => toggleFav('sec:' + b.getAttribute('data-fav-sec'), b)));
   $all('[data-step-check]', body).forEach((input) => input.addEventListener('change', () => {
@@ -1478,11 +1504,10 @@ function initEvents() {
   var fbSend=$('#o-que-faltou-enviar');
   if(fbSend) fbSend.addEventListener('click',async function(){
     var t=$('#o-que-faltou-texto'), m=$('#o-que-faltou-msg'), texto=(t.value||'').trim();
-    if(texto.length<3){ m.textContent='Escreva um pouquinho mais, para a gente entender.'; m.className='msg err'; return; }
-    fbSend.disabled=true; fbSend.classList.add('selected'); m.textContent='Enviando…'; m.className='msg';
-    try{ await salroFeedback(texto.slice(0,1000)); t.value=''; m.textContent='✓ Recebido. Obrigado! É assim que o Manual melhora.'; m.className='msg ok'; }
-    catch(e){ m.textContent='Não foi possível enviar agora. Confira a internet e toque em Enviar de novo.'; m.className='msg err'; }
-    fbSend.disabled=false;
+    if(texto.length<3){ m.textContent='Escreva um pouquinho mais, para a gente entender.'; m.className='msg err'; tremer(t); return; }
+    btnCarregando(fbSend,'Enviando…'); m.textContent='Enviando…'; m.className='msg';
+    try{ await salroFeedback(texto.slice(0,1000)); t.value=''; m.textContent='✓ Recebido. Obrigado! É assim que o Manual melhora.'; m.className='msg ok'; btnPronto(fbSend,'Enviado'); }
+    catch(e){ m.textContent='Não foi possível enviar agora. Confira a internet e toque em Enviar de novo.'; m.className='msg err'; btnErro(fbSend); }
   });
   $all('[data-etapa-path]').forEach((b) => b.addEventListener('click', () => {
     const id = b.getAttribute('data-etapa-path');
