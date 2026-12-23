@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.4.1'; // completa a v1.3.0 com a Etapa 1; ícone isotipo novo 23/12/2026
+const APP_VERSION = '1.5.0'; // Etapa 1 ganha o diagnóstico "Descubra seu caminho" (16 perguntas, grátis); isotipo/ícone da v1.4.1 preservados
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -358,10 +358,11 @@ function showView(name, push) {
   $all('.view').forEach((v) => { v.hidden = v.getAttribute('data-view') !== name; });
   $all('#tabbar button').forEach((b) => {
     const t = b.getAttribute('data-tab');
-    b.classList.toggle('active', t === name || (t === 'more' && ['search', 'favorites', 'folha', 'about', 'terms', 'settings'].indexOf(name) >= 0) || (t === 'chapters' && name === 'reader') || (t === 'checklists' && name === 'checklist'));
+    b.classList.toggle('active', t === name || (t === 'home' && name === 'diagnostico') || (t === 'more' && ['search', 'favorites', 'folha', 'about', 'terms', 'settings'].indexOf(name) >= 0) || (t === 'chapters' && name === 'reader') || (t === 'checklists' && name === 'checklist'));
   });
   window.scrollTo(0, 0);
   if (name === 'home') renderHome();
+  if (name === 'diagnostico') renderDiagnostico();
   if (name === 'chapters') renderChapters();
   if (name === 'checklists') renderChecklists();
   if (name === 'glossary') renderGlossary();
@@ -635,6 +636,258 @@ function highlightIn(root, query) {
     frag.appendChild(document.createTextNode(after));
     n.parentNode.replaceChild(frag, n);
   });
+}
+
+/* ================= Diagnóstico "Descubra seu caminho" (v1.5.0) =================
+   Protótipo aprovado 23/12/2026 integrado à Etapa 1: 16 perguntas, uma por
+   tela, resultado com caminho provável / onde trava / próximos 3 passos /
+   documentos / custo "a conferir" (sem inventar número) / fonte oficial.
+   Grátis, sem destrave. As respostas ficam SÓ na memória desta abertura:
+   não salvam no aparelho, não vão pra nuvem (a pergunta de antecedentes
+   promete isso na tela). Sem promessa de visto: quem decide é o governo
+   japonês. Custos R$ e ¥ sempre separados. */
+const DIAG_QUESTIONS=[
+{id:"desc",q:"Você é descendente de japonês?",help:"Descendente é quem tem pai, mãe, avô, avó, bisavô ou bisavó japonês.",opts:[["sim","Sim, sou descendente"],["nao","Não sou descendente"],["naosei","Não sei"]]},
+{id:"geracao",q:"Quem é o japonês da sua família?",help:"Pense na pessoa japonesa mais próxima de você na família.",opts:[["pai","Meu pai ou minha mãe"],["avo","Meu avô ou minha avó"],["bisavo","Meu bisavô ou minha bisavó"],["outro","Outra pessoa"],["naosei","Não sei"]]},
+{id:"koseki",q:"Você sabe onde está registrado o koseki dessa pessoa no Japão?",help:"Koseki é o registro da família no Japão. É o documento que prova a ligação.",opts:[["tenho","Já tenho o koseki"],["cidade","Sei a cidade do registro"],["naosei","Não sei"]]},
+{id:"cadeia",q:"Os documentos que ligam essa pessoa até você estão completos?",help:"São as certidões de nascimento e casamento de cada geração, com os nomes iguais.",opts:[["sim","Sim, está tudo completo"],["falta","Falta algum documento"],["nome","Tem nome diferente em algum documento"],["naosei","Não sei"]]},
+{id:"idade",q:"Qual é a sua idade hoje?",help:"A idade decide alguns caminhos: Working Holiday é de 18 a 30 anos. Yonsei é de 18 a 35 anos.",type:"number",opts:[["naosei","Não sei / prefiro não dizer"]]},
+{id:"mora",q:"Você mora no Brasil hoje?",help:"Isso decide em qual consulado você pede e se pode pedir o Working Holiday.",opts:[["sim","Sim, moro no Brasil"],["nao","Não, moro fora do Brasil"],["naosei","Não sei"]],extra:{id:"cidade",label:"Em qual estado e cidade? (pode deixar em branco)",ph:"Ex.: Paraná, Curitiba"}},
+{id:"whantes",q:"Você já recebeu o visto Working Holiday do Japão alguma vez?",help:"Working Holiday é o visto de férias-trabalho. Ele só é dado uma única vez.",opts:[["sim","Sim, já recebi"],["nao","Não, nunca recebi"],["naosei","Não sei"]]},
+{id:"passaporte",q:"Você já tem passaporte brasileiro válido?",help:"Válido quer dizer: dentro do prazo, sem estar vencido.",opts:[["sim","Sim, tenho e está válido"],["nao","Não tenho"],["vencido","Tenho, mas está vencido"],["naosei","Não sei"]]},
+{id:"garantidor",q:"Tem alguém no Japão que pode garantir ou apoiar você no começo?",help:"Essa pessoa se chama garantidor. Para bisneto, se chama supporter. Sem essa pessoa, alguns pedidos travam.",opts:[["parente","Sim, um parente"],["conhecido","Sim, um conhecido"],["empregador","Sim, um empregador"],["ninguem","Ninguém"],["naosei","Não sei"]]},
+{id:"sustento",q:"Como você prova o dinheiro para o começo no Japão?",help:"O governo quer ver que você consegue se sustentar no início.",opts:[["saldo","Tenho saldo guardado no meu nome"],["emprego","Tenho promessa de emprego no Japão"],["pessoa","Uma pessoa no Japão me sustenta"],["nenhum","Ainda não tenho"],["naosei","Não sei"]]},
+{id:"antecedente",q:"Você tem antecedente criminal ou algum processo?",help:"Alguns caminhos pedem a certidão de antecedentes. Esta resposta não fica guardada: é só para orientar você.",opts:[["nao","Não tenho"],["sim","Sim, tenho"],["conferir","Prefiro conferir"],["naosei","Não sei"]]},
+{id:"japones",q:"Como está o seu japonês hoje?",help:"N5 é o nível inicial. N2 é nível avançado. Se você não fez prova, escolha o mais perto.",opts:[["zero","Zero, não falo nada"],["n5","N5 (inicial)"],["n4","N4"],["n3","N3"],["n2","N2 ou acima"],["escola","Estudei em escola japonesa por 1 ano ou mais"],["naosei","Não sei"]]},
+{id:"companhia",q:"Você vai sozinho ou com alguém?",help:"Em alguns caminhos, cônjuge e filhos não podem acompanhar. Por isso perguntamos.",opts:[["sozinho","Vou sozinho(a)"],["conjuge","Com meu cônjuge"],["filhos","Com meus filhos"],["todos","Com cônjuge e filhos"],["naosei","Não sei"]]},
+{id:"objetivo",q:"Qual é o seu objetivo principal?",help:"Responda o que você quer de verdade. Isso muda o caminho.",opts:[["morar","Morar e trabalhar no Japão por anos"],["ano","Passar até 1 ano conhecendo, trabalhando para custear a viagem"],["naosei","Não sei ainda"]]},
+{id:"guardado",q:"Quanto você já tem guardado para documentos, passagem e primeiros meses?",help:"Não precisa ser exato. É só para você enxergar o tamanho do preparo.",opts:[["nada","Ainda nada"],["pouco","Um pouco, estou começando"],["parte","Uma parte do que preciso"],["reserva","Já tenho uma reserva guardada"],["naosei","Não sei"]]},
+{id:"prazo",q:"Em quanto tempo você imagina ir?",help:"Documento tem validade e algumas vagas abrem por ano. Prazo muito curto pode travar.",opts:[["3m","Em até 3 meses"],["6m","De 3 a 6 meses"],["12m","De 6 meses a 1 ano"],["mais","Mais de 1 ano"],["naosei","Não sei"]]}
+];
+const DIAG_LINKS={
+nisei:["Fonte oficial: Agência de Imigração do Japão (ISA) — filho de japonês","https://www.moj.go.jp/isa/applications/status/spouseorchildofjapanese02.html"],
+sansei:["Fonte oficial: Agência de Imigração do Japão (ISA) — neto de japonês","https://www.moj.go.jp/isa/applications/status/longtermresident_01.html"],
+yonsei:["Fonte oficial: Agência de Imigração do Japão (ISA) — programa yonsei","https://www.moj.go.jp/isa/applications/resources/nyuukokukanri07_00166.html"],
+wh:["Fonte oficial: Embaixada do Japão no Brasil — Working Holiday","https://www.br.emb-japan.go.jp/itpr_pt/11_000001_01249.html"],
+coe:["Fonte oficial: Agência de Imigração do Japão (ISA) — como pedir o COE","https://www.moj.go.jp/isa/applications/procedures/16-1.html"]};
+const DIAG_DOCS={
+nisei:["Desenhe sua árvore da família: quem é o japonês, com o nome exato do documento","Koseki completo (certidão inteira) do seu pai ou da sua mãe japonês","Sua certidão de nascimento","Certidão de casamento dos seus pais (na rota do consulado)","Prova de sustento: impostos do último ano de quem sustenta no Japão, ou saldo seu, ou promessa de emprego","Carta de garantia de quem garante você no Japão","Registro de residência (jūminhyō) de quem mora com você no Japão, se for o caso","Cópia do passaporte, para o nome sair igual em tudo","Tradução para japonês dos documentos brasileiros"],
+sansei:["Desenhe sua árvore da família: avós japoneses → seus pais → você","Koseki completo dos seus avós japoneses","Certidões de casamento dos avós e dos pais","Certidões de nascimento dos seus pais e a sua","Seu documento oficial de identidade (RG/CIN ou outro)","Certidão de antecedentes criminais","Prova de sustento: saldo no seu nome + promessa de emprego, OU impostos do último ano de quem sustenta no Japão","Carta de garantia: garantidor japonês ou residente permanente no Japão","Tradução para japonês dos documentos brasileiros","Só para pedir 5 anos: prova de japonês no nível pedido (sem isso, não peça 5 anos)"],
+yonsei:["Desenhe sua árvore da família: bisavós japoneses → avós → pais → você","Koseki completo dos seus bisavós japoneses (emitido há até 3 meses na entrega)","Certidões de casamento de bisavós, avós e pais","Certidões de nascimento de avós, pais e a sua","Seu documento oficial de identidade","Certidão de antecedentes criminais","Saldo no seu nome e, se já tiver, promessa de emprego","Prova do seu japonês no nível da sua idade (18–30: N5 ou N4; 31–35: N3 ou acima)","Resultado de exame de saúde e prova de seguro médico","Termo de compromisso do supporter no Japão e os documentos dele","Declaração oficial do programa, preenchida","Tradução para japonês dos documentos brasileiros"],
+wh:["Passaporte brasileiro válido","Formulário de solicitação de visto","Currículo no modelo do consulado","Plano resumido do seu ano no Japão, no modelo oficial","Carta de motivação de cerca de 1 página: férias e cultura são o objetivo principal","Reserva da passagem de ida","Passagem de volta ou prova de dinheiro para comprá-la","Saldo/extratos para se manter no começo, sem depender de salário","Termo de compromisso ou comprovante de seguro médico para todo o período"],
+descoberta:["Desenhe sua árvore da família no papel: nomes, datas e cidades de cada geração","Junte as certidões de nascimento e casamento que você já tem em casa","Pergunte aos parentes mais velhos: nome exato do ancestral japonês e cidade de origem","Descubra a cidade de registro (honseki) — sem ela, não dá para pedir o koseki","Só depois de saber a geração e o koseki, volte aqui e responda de novo"],
+sem:["Guarde esta resposta: nesta base, não há caminho para o seu caso hoje","Não pague ninguém que prometa visto fora das regras oficiais","Se sua situação mudar (idade, onde mora, descoberta de descendência), responda de novo"]};
+function diagIdadeNum(a){var n=parseInt(a.idade,10);return isNaN(n)?null:n;}
+function diagJaponesOkYonsei(a){var i=diagIdadeNum(a);if(i===null)return null;
+ if(i>=18&&i<=30)return ["n5","n4","n3","n2","escola"].indexOf(a.japones)>=0;
+ if(i>=31&&i<=35)return ["n3","n2","escola"].indexOf(a.japones)>=0;return false;}
+function diagComputeResult(a){
+ var idade=diagIdadeNum(a),travas=[],cat,titulo,desc,passos;
+ var semGarantidor=(a.garantidor==="ninguem"),semSustento=(a.sustento==="nenhum");
+ var descDesconhecida=(a.desc==="naosei"||a.geracao==="naosei");
+ if(a.desc==="sim"&&(a.koseki==="naosei"||a.cadeia==="naosei"))descDesconhecida=true;
+ if(a.desc==="sim"&&a.geracao==="outro")descDesconhecida=true;
+ if(descDesconhecida){cat="descoberta";titulo="Primeiro passo: descobrir sua geração e o koseki";
+  desc="Você respondeu “não sei” em um ponto que decide tudo. Sem saber a geração e onde está o koseki, ninguém pode dizer seu caminho com honestidade. Seu resultado agora é uma tarefa de descoberta — não uma classificação.";
+  passos=["Desenhe a árvore da sua família no papel, geração por geração, com nomes e cidades.","Junte as certidões que já existem em casa e pergunte aos parentes mais velhos pelo nome exato e pela cidade do ancestral japonês.","Com a cidade de registro descoberta, peça o koseki. Depois volte e responda de novo: aí sim dá para apontar o caminho."];
+ } else if(a.desc==="sim"&&a.geracao==="pai"){cat="nisei";titulo="Filho(a) de japonês (nisei)";
+  desc="Seu caminho provável é o de filho de japonês. O status se chama “Cônjuge ou filho de japonês”. Ser filho não dispensa documento: é preciso provar a ligação com o koseki do seu pai ou da sua mãe.";
+  passos=["Confirme o koseki completo do seu pai ou da sua mãe japonês e confira se o nome bate com os documentos brasileiros.","Defina quem garante e quem sustenta você no Japão — ou junte saldo seu / promessa de emprego.","Confira a lista atual da sua rota (COE no Japão ou visto direto no consulado da sua região) antes de pedir documento com validade curta."];
+ } else if(a.desc==="sim"&&a.geracao==="avo"){cat="sansei";
+  if(semGarantidor&&semSustento){titulo="Neto(a) de japonês (sansei) — caminho travado por enquanto";
+   desc="Seu caminho provável é o de neto de japonês (residente de longo prazo). Mas ele está travado no ponto nº 1: você não tem garantidor no Japão nem sustento provado. Sem resolver isso, o pedido não anda.";
+   passos=["Resolva quem pode ser seu garantidor no Japão (japonês ou residente permanente) — ou junte saldo no seu nome + promessa de emprego no Japão.","Enquanto isso, complete a cadeia de certidões: avós → pais → você, com nomes iguais.","Não compre passagem nem curso contando com data de aprovação. Primeiro destrave o garantidor/sustento."];
+  }else{titulo="Neto(a) de japonês (sansei)";
+   desc="Seu caminho provável é o de neto de japonês (residente de longo prazo). Ele pede a cadeia completa da família, antecedentes criminais e garantidor no Japão.";
+   passos=["Complete a cadeia: koseki dos avós + casamentos e nascimentos de cada geração, com nomes iguais.","Confirme garantidor e sustento: carta de garantia + impostos de quem sustenta, ou saldo seu + promessa de emprego.","Confira a lista atual da sua rota (COE ou consulado) e as validades antes de emitir antecedentes e koseki."];
+  }
+ } else if(a.desc==="sim"&&a.geracao==="bisavo"){cat="yonsei";
+  if(idade!==null&&idade<18){titulo="Bisneto(a) menor (yonsei) — caminho a conferir";
+   desc="Bisneto menor, solteiro e dependente de um residente qualificado pode ter caminho como filho dependente. Isso depende de quem chama você, do status dessa pessoa e do sustento provado. Não é automático: precisa conferir caso a caso na fonte oficial.";
+   passos=["Confirme quem chamaria você no Japão e qual é o status de residência dessa pessoa.","Complete a cadeia de certidões: bisavós → avós → pais → você.","Confira a categoria exata na Agência de Imigração antes de juntar documento com validade curta."];
+  }else{
+   var jOk=diagJaponesOkYonsei(a);
+   var travadoYonsei=semGarantidor||jOk===false||(idade!==null&&(idade<18||idade>35))||a.companhia==="conjuge"||a.companhia==="filhos"||a.companhia==="todos";
+   titulo=travadoYonsei?"Bisneto(a) (yonsei) — programa travado por enquanto":"Programa para bisneto(a) (yonsei), 18 a 35 anos";
+   desc="Bisneto adulto não é “neto com um papel a mais”. Existe um programa próprio, de até 5 anos no total, para conhecer a cultura e o modo de vida do Japão, com trabalho só para complementar os fundos. Não é residência definitiva automática e não pode levar família acompanhando.";
+   passos=["Confirme o supporter no Japão: pessoa ou organização qualificada que apoia você de graça nos primeiros 3 anos.","Alcance o japonês da sua idade (18–30: N5 ou N4 provado; 31–35: N3 ou acima) e guarde a prova do exame.","Complete a cadeia de certidões até os bisavós e confira a lista oficial do programa antes de emitir documentos."];
+  }
+ } else {
+  /* sem descendência (ou geração fora da base): Working Holiday ou sem caminho */
+  var whIdade=idade!==null&&idade>=18&&idade<=30;
+  var whOk=whIdade&&a.mora==="sim"&&a.whantes==="nao"&&!semSustento&&a.objetivo!=="morar";
+  if(whOk){cat="wh";titulo="Working Holiday (férias-trabalho), até 1 ano";
+   desc="Sem descendência, seu caminho provável nesta base é o Working Holiday: até 1 ano no Japão, uma única vez, com férias e cultura como objetivo principal. Trabalho é só para custear a viagem. Se o objetivo principal for trabalhar, o visto não é concedido.";
+   passos=["Confira no consulado da sua região se as solicitações do ano estão abertas — a cota é anual e pode encerrar.","Prepare currículo, plano do ano e carta de motivação nos modelos oficiais, sem inventar experiência.","Junte as provas de dinheiro: ida, volta (ou dinheiro para ela) e saldo para o começo, sem depender de salário."];
+  }else{cat="sem";titulo="Nesta base, não há caminho para o seu caso";
+   desc="Com honestidade: esta base cobre descendentes (filho, neto, bisneto), cônjuge de descendente e Working Holiday para brasileiro de 18 a 30 anos morando no Brasil. Fora disso, ela não tem caminho para indicar — e não vamos inventar um. Esta base não cobre, por exemplo, estudo ou trabalho qualificado.";
+   passos=["Veja abaixo onde seu caso trava nesta base — às vezes é um item que muda com o tempo.","Não pague ninguém que prometa visto fora das regras oficiais.","Se algo mudar (descobrir descendência, voltar a morar no Brasil, idade), responda de novo."];
+  }
+ }
+ /* travas transversais */
+ if(a.desc==="sim"&&a.koseki==="naosei"&&cat!=="descoberta")travas.push("Koseki não localizado: sem a cidade de registro, não dá para pedir o documento que prova a ligação.");
+ if(a.cadeia==="falta")travas.push("Falta documento na cadeia da família: casamento ou nascimento de alguma geração precisa ser localizado.");
+ if(a.cadeia==="nome")travas.push("Nome diferente entre documentos: isso é bloqueio, não detalhe. Precisa ser corrigido ou explicado oficialmente.");
+ if(semGarantidor&&(cat==="nisei"||cat==="sansei"))travas.push("Sem garantidor no Japão: a carta de garantia é pedida na sua categoria.");
+ if(semGarantidor&&cat==="yonsei")travas.push("Sem supporter no Japão: no programa yonsei, o supporter qualificado é obrigatório nos primeiros 3 anos.");
+ if(semSustento&&cat!=="descoberta"&&cat!=="sem")travas.push("Sustento inicial ainda não provado: saldo seu, promessa de emprego ou pessoa no Japão sustentando.");
+ if(a.passaporte==="nao")travas.push("Sem passaporte brasileiro: tire o passaporte antes de qualquer pedido de visto.");
+ if(a.passaporte==="vencido")travas.push("Passaporte vencido: renove antes de pedir visto.");
+ if(a.antecedente==="sim")travas.push("Antecedente criminal/processo: confira oficialmente como isso afeta sua categoria antes de protocolar. Este diagnóstico não julga seu caso.");
+ if(a.antecedente==="conferir"||a.antecedente==="naosei")travas.push("Antecedentes a conferir: algumas categorias pedem a certidão. Emita só perto da entrega, porque ela tem validade.");
+ if(cat==="yonsei"&&idade!==null&&idade>=18){
+   if(idade>35)travas.push("Idade acima de 35 anos: o programa yonsei adulto é de 18 a 35 anos.");
+   var j2=diagJaponesOkYonsei(a);
+   if(j2===false&&idade<=35)travas.push("Japonês abaixo do nível da sua idade: 18–30 anos pede N5 ou N4 provado; 31–35 pede N3 ou acima.");
+   if(a.companhia==="conjuge"||a.companhia==="filhos"||a.companhia==="todos")travas.push("Família acompanhando: no programa yonsei adulto, a regra oficial é não levar cônjuge/filhos junto.");
+ }
+ if(cat==="wh"){
+   if(a.companhia==="filhos"||a.companhia==="todos")travas.push("Dependentes acompanhando: no Working Holiday, só acompanha quem tiver, por conta própria, requisito para entrar.");
+   travas.push("Cota anual do Working Holiday: confira se o consulado da sua região está recebendo pedidos na data em que você for protocolar.");
+ }
+ if(cat==="sem"){
+   if(idade!==null&&idade>30)travas.push("Working Holiday é de 18 a 30 anos no pedido — sua idade está fora dessa faixa.");
+   if(a.mora==="nao")travas.push("Working Holiday pede morar no Brasil no momento do pedido.");
+   if(a.whantes==="sim")travas.push("Working Holiday só é concedido uma única vez — você já recebeu.");
+   if(semSustento)travas.push("Working Holiday pede dinheiro inicial sem depender de salário depois da chegada.");
+   if(a.objetivo==="morar")travas.push("Seu objetivo é morar e trabalhar por anos: o Working Holiday é de férias, até 1 ano, sem prorrogação.");
+ }
+ if(a.prazo==="3m")travas.push("Prazo de até 3 meses é apertado: documento tem validade (certificados no Japão, em regra até 3 meses na entrega à Imigração) e a análise não tem data prometida. Não compre passagem contando com aprovação.");
+ if(a.guardado==="nada")travas.push("Nada guardado ainda: documentos, tradução, passagem e primeiros meses custam dinheiro. Comece a reserva antes de emitir documento com validade.");
+ var link=cat==="wh"?DIAG_LINKS.wh:cat==="nisei"?DIAG_LINKS.nisei:cat==="sansei"?DIAG_LINKS.sansei:cat==="yonsei"?DIAG_LINKS.yonsei:DIAG_LINKS.coe;
+ return {cat:cat,titulo:titulo,desc:desc,passos:passos,travas:travas,docs:DIAG_DOCS[cat]||DIAG_DOCS.descoberta,link:link};
+}
+const DIAG_CHECKLIST = {
+  nisei: { id: 'etapa1-nisei', label: 'Abrir minha lista Etapa 1 — Nisei' },
+  sansei: { id: 'etapa1-sansei', label: 'Abrir minha lista Etapa 1 — Sansei' },
+  yonsei: { id: 'etapa1-yonsei', label: 'Abrir minha lista Etapa 1 — Yonsei' },
+  wh: { id: 'etapa1-working-holiday', label: 'Abrir minha lista Etapa 1 — Working Holiday' }
+  /* descoberta ("não sei") e sem caminho: SEM botão de checklist de propósito —
+     botão errado mandaria a pessoa juntar documento do caminho que não é o dela. */
+};
+let diagAnswers = {};
+let diagStep = 0;        // 0..15 pergunta atual; 16 = resultado
+let diagSelected = null;
+function startDiagnostico() {
+  showView('diagnostico');
+}
+function renderDiagnostico() {
+  if (diagStep >= DIAG_QUESTIONS.length) renderDiagResult();
+  else renderDiagQuestion();
+  renderFooters();
+}
+function diagSaveExtra(q) {
+  if (q.extra) { const e = $('#diag-extra'); if (e) diagAnswers[q.extra.id] = e.value.trim(); }
+}
+function renderDiagQuestion() {
+  const q = DIAG_QUESTIONS[diagStep];
+  diagSelected = diagAnswers[q.id] || null;
+  const pct = Math.round(((diagStep + 1) / DIAG_QUESTIONS.length) * 100);
+  let h = '<p class="diag-kicker">Etapa 1 — Descubra seu caminho · grátis</p>' +
+    '<div class="diag-progress"><p class="diag-progress-lab"><span>Pergunta ' + (diagStep + 1) + ' de ' + DIAG_QUESTIONS.length + '</span><span>' + pct + '%</span></p>' +
+    '<div class="progress-track" role="progressbar" aria-label="Progresso do diagnóstico" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+    '<div class="progress-fill" style="transform:scaleX(' + (pct / 100) + ')"></div></div></div>' +
+    '<div class="card"><h2 class="diag-q">' + esc(q.q) + '</h2><p class="diag-help">' + esc(q.help) + '</p>';
+  if (q.type === 'number') {
+    const v = (diagSelected && diagSelected !== 'naosei') ? diagSelected : '';
+    h += '<label class="diag-flab" for="diag-num">Sua idade (só o número)</label>' +
+      '<input class="diag-input' + (v ? ' selected' : '') + '" id="diag-num" type="number" inputmode="numeric" min="1" max="110" placeholder="Ex.: 28" value="' + esc(v) + '">';
+  }
+  q.opts.forEach((o) => {
+    const on = diagSelected === o[0];
+    h += '<button type="button" class="diag-opt' + (on ? ' selected' : '') + '" data-diag-opt="' + esc(o[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      '<span class="diag-dot" aria-hidden="true">✓</span><span>' + esc(o[1]) + '</span></button>';
+  });
+  if (q.extra) {
+    h += '<label class="diag-flab" for="diag-extra">' + esc(q.extra.label) + '</label>' +
+      '<input class="diag-input" id="diag-extra" type="text" placeholder="' + esc(q.extra.ph) + '" value="' + esc(diagAnswers[q.extra.id] || '') + '">';
+  }
+  h += '<div class="diag-nav">' +
+    '<button type="button" class="diag-nav-btn back" id="diag-back">← Voltar</button>' +
+    '<button type="button" class="diag-nav-btn next" id="diag-next"' + (diagSelected ? '' : ' disabled') + '>' +
+    (diagStep === DIAG_QUESTIONS.length - 1 ? 'Ver meu resultado' : 'Continuar →') + '</button></div>' +
+    '<p class="diag-hint">Toque numa resposta: ela fica marcada em azul-marinho, com ✓. Depois toque em Continuar. Se não souber, toque em “Não sei” — sem problema. Suas respostas não ficam guardadas.</p></div>';
+  $('#diag-body').innerHTML = h;
+  const num = $('#diag-num');
+  if (num) {
+    num.addEventListener('input', () => {
+      const v = num.value.trim();
+      if (v) {
+        diagSelected = v;
+        num.classList.add('selected');
+        $all('[data-diag-opt]').forEach((b) => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
+      } else { diagSelected = null; num.classList.remove('selected'); }
+      $('#diag-next').disabled = !diagSelected;
+    });
+  }
+  $all('[data-diag-opt]').forEach((b) => b.addEventListener('click', () => {
+    diagSelected = b.getAttribute('data-diag-opt');
+    $all('[data-diag-opt]').forEach((x) => {
+      x.classList.toggle('selected', x === b);
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    if (num) { num.value = ''; num.classList.remove('selected'); }
+    $('#diag-next').disabled = false;
+  }));
+  $('#diag-back').addEventListener('click', () => {
+    diagSaveExtra(q);
+    if (diagStep === 0) showView('home');
+    else { diagStep--; renderDiagQuestion(); window.scrollTo(0, 0); }
+  });
+  $('#diag-next').addEventListener('click', () => {
+    if (!diagSelected) return;
+    diagAnswers[q.id] = diagSelected;
+    diagSaveExtra(q);
+    diagStep++;
+    renderDiagnostico();
+    window.scrollTo(0, 0);
+  });
+}
+function renderDiagResult() {
+  const r = diagComputeResult(diagAnswers);
+  const cl = DIAG_CHECKLIST[r.cat] || null;
+  let h = '<p class="diag-kicker">Etapa 1 — Descubra seu caminho · grátis</p>' +
+    '<div class="diag-result-head"><div class="tree-mark" aria-hidden="true"></div><div>' +
+    '<p class="diag-result-k">Seu caminho provável</p><p class="diag-result-t">' + esc(r.titulo) + '</p>' +
+    '<p class="diag-result-d">' + esc(r.desc) + '</p></div></div>' +
+    '<div class="card"><h2 class="diag-sec" style="margin-top:0">Onde pode travar</h2>';
+  if (r.travas.length) h += '<ul class="diag-plain">' + r.travas.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  else h += '<p style="margin:0">Nenhuma trava apareceu nas suas respostas. Mesmo assim, confira a lista oficial atual antes de protocolar: documento incompleto atrasa ou gera decisão desfavorável.</p>';
+  h += '<h2 class="diag-sec">Seus próximos 3 passos</h2><ol class="diag-steps">' +
+    r.passos.map((p) => '<li><span>' + esc(p) + '</span></li>').join('') + '</ol>' +
+    '<h2 class="diag-sec">Documentos, na ordem certa</h2><ul class="diag-docs">' +
+    r.docs.map((d) => '<li><span class="box" aria-hidden="true"></span><span>' + esc(d) + '</span></li>').join('') + '</ul>' +
+    '<div class="diag-note">Documento em português entregue à Imigração do Japão vai com <strong>tradução para japonês</strong>. Documento com validade curta (koseki, antecedentes) só peça perto da entrega.</div>' +
+    '<h2 class="diag-sec">Custo</h2><div class="diag-cost">' +
+    '<div><div class="cur">EM REAIS (R$)</div><div class="val">A conferir</div></div>' +
+    '<div><div class="cur">EM IENES (¥)</div><div class="val">A conferir</div></div></div>' +
+    (r.cat === 'wh' ? '<p style="margin:14px 0 0">A taxa do visto Working Holiday é <strong>isenta</strong>, segundo a fonte oficial consultada em 23/12/2026. Passagem, seguro e reserva inicial são por sua conta.</p>' : '') +
+    '<p class="diag-small" style="margin:12px 0 0">Os custos desta base ainda não foram fechados com fonte e data, por isso mostramos “a conferir” — sem inventar número. R$ e ¥ sempre separados, nunca somados sem câmbio declarado.</p>' +
+    '<h2 class="diag-sec">Confira na fonte oficial</h2>' +
+    '<a class="diag-official" href="' + esc(r.link[1]) + '" target="_blank" rel="noopener">' + esc(r.link[0]) + ' ↗</a>' +
+    '<div class="diag-warn"><strong>Não é promessa de visto.</strong> Quem decide é o governo japonês. Antes de protocolar, confira a lista atual no consulado da sua região ou na Agência de Imigração (ISA). Regra muda: fontes consultadas em <strong>23/12/2026</strong>.</div>';
+  if (cl) {
+    h += '<button type="button" class="diag-checklist-btn" data-diag-checklist="' + cl.id + '">' + esc(cl.label) + ' →</button>' +
+      '<p class="diag-hint">Abre a lista de documentos deste caminho, para marcar item por item. Fica salvo neste aparelho. Também é grátis.</p>';
+  } else {
+    h += '<p class="diag-hint">Por isso, aqui não há botão de lista de documentos: juntar documento do caminho errado custa tempo e dinheiro. Faça os 3 passos acima e responda de novo quando algo mudar.</p>';
+  }
+  h += '<div class="diag-nav">' +
+    '<button type="button" class="diag-nav-btn back" id="diag-result-back">← Voltar</button>' +
+    '<button type="button" class="diag-nav-btn next" id="diag-again">Responder de novo</button></div>' +
+    '<button type="button" class="btn ghost block" id="diag-home" style="margin-top:10px">Voltar ao Início</button></div>';
+  $('#diag-body').innerHTML = h;
+  const clBtn = $('[data-diag-checklist]');
+  if (clBtn) clBtn.addEventListener('click', () => {
+    const id = clBtn.getAttribute('data-diag-checklist');
+    user.etapaPath = id; // caminho escolhido fica marcado na Etapa 1 (outra cor + ✓)
+    $all('[data-etapa-path]').forEach((x) => x.classList.toggle('selected', x.getAttribute('data-etapa-path') === id));
+    changed();
+    openChecklist(id); // Etapa 1 é grátis: abre sem destrave
+  });
+  $('#diag-result-back').addEventListener('click', () => { diagStep = DIAG_QUESTIONS.length - 1; renderDiagQuestion(); window.scrollTo(0, 0); });
+  $('#diag-again').addEventListener('click', () => { diagAnswers = {}; diagStep = 0; renderDiagQuestion(); window.scrollTo(0, 0); });
+  $('#diag-home').addEventListener('click', () => showView('home'));
 }
 
 /* ================= Checklists ================= */
@@ -1044,6 +1297,7 @@ function initStatic() {
 function initEvents() {
   $all('#tabbar button').forEach((b) => b.addEventListener('click', () => { viewStack = []; showView(b.getAttribute('data-tab'), false); }));
   wireGoto(document);
+  $('#diag-start').addEventListener('click', startDiagnostico);
   $all('[data-etapa-path]').forEach((b) => b.addEventListener('click', () => {
     const id = b.getAttribute('data-etapa-path');
     user.etapaPath = id; // toque marcado em outra cor + lembra o caminho escolhido

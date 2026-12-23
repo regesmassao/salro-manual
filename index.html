@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Salro Manual — Brasileiro no Japão</title>
-<meta name="description" content="O Manual do Brasileiro no Japão em formato de app: busque pelo problema, leia por momentos da jornada, marque checklists e consulte o glossário.">
+<meta name="description" content="O Manual do Brasileiro no Japão em formato de app: descubra seu caminho com 16 perguntas grátis, busque pelo problema, leia por momentos da jornada, marque checklists e consulte o glossário.">
 <meta name="theme-color" content="#FFF6E3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -62,12 +62,14 @@
     <div class="card etapa1-card">
       <p class="card-label">Etapa 1 — comece aqui</p>
       <h2 class="etapa1-title">Quais documentos eu junto primeiro?</h2>
-      <p class="etapa1-help">Toque no seu caso. Abre a lista de documentos daquele caminho, para marcar item por item. Fica salvo neste aparelho.</p>
+      <p class="etapa1-help">Não sabe qual é o seu caso? Responda 16 perguntas curtas, uma por tela. No fim, o Manual mostra seu caminho provável, onde pode travar e os próximos passos. É grátis, sem código.</p>
+      <button type="button" class="diag-main-btn" id="diag-start"><span class="diag-main-name">Descubra seu caminho</span><span class="diag-main-sub">16 perguntas · uma por tela · grátis →</span></button>
+      <p class="etapa1-direct">Já sabe o seu caso? Toque direto:</p>
       <div class="etapa1-grid" role="group" aria-label="Etapa 1: documentos pelo seu caso">
-        <button type="button" class="etapa1-path" data-etapa-path="etapa1-nisei"><span class="etapa1-name">Nisei</span><span class="etapa1-sub">Filho(a) de japonês</span></button>
-        <button type="button" class="etapa1-path" data-etapa-path="etapa1-sansei"><span class="etapa1-name">Sansei</span><span class="etapa1-sub">Neto(a) de japonês</span></button>
-        <button type="button" class="etapa1-path" data-etapa-path="etapa1-yonsei"><span class="etapa1-name">Yonsei</span><span class="etapa1-sub">Bisneto(a) de japonês</span></button>
-        <button type="button" class="etapa1-path" data-etapa-path="etapa1-working-holiday"><span class="etapa1-name">Working Holiday</span><span class="etapa1-sub">Sem descendência · 18 a 30 anos</span></button>
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-nisei"><span class="etapa1-check" aria-hidden="true">✓</span><span class="etapa1-name">Nisei</span><span class="etapa1-sub">Filho(a) de japonês</span></button>
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-sansei"><span class="etapa1-check" aria-hidden="true">✓</span><span class="etapa1-name">Sansei</span><span class="etapa1-sub">Neto(a) de japonês</span></button>
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-yonsei"><span class="etapa1-check" aria-hidden="true">✓</span><span class="etapa1-name">Yonsei</span><span class="etapa1-sub">Bisneto(a) de japonês</span></button>
+        <button type="button" class="etapa1-path" data-etapa-path="etapa1-working-holiday"><span class="etapa1-check" aria-hidden="true">✓</span><span class="etapa1-name">Working Holiday</span><span class="etapa1-sub">Sem descendência · 18 a 30 anos</span></button>
       </div>
       <p class="etapa1-note">Mapa baseado nas fontes oficiais do Japão consultadas em 23/12/2026. Não é promessa de visto: quem decide é o governo japonês.</p>
     </div>
@@ -109,6 +111,12 @@
         <button type="button" class="btn primary" id="terms-ok-btn">Entendi</button>
       </div>
     </div>
+    <footer class="app-footer"><div class="tree-mark" aria-hidden="true"></div><p class="footer-phrase">Valorizando cada momento.</p><span class="footer-version"></span></footer>
+  </section>
+
+  <!-- Diagnóstico: Descubra seu caminho (Etapa 1, grátis) -->
+  <section class="view" data-view="diagnostico" hidden>
+    <div id="diag-body"></div>
     <footer class="app-footer"><div class="tree-mark" aria-hidden="true"></div><p class="footer-phrase">Valorizando cada momento.</p><span class="footer-version"></span></footer>
   </section>
 
@@ -226,7 +234,7 @@
     <div class="card" id="unlock-card">
       <p class="card-label">Conteúdo completo</p>
       <div id="unlock-locked">
-        <p>Você está vendo a amostra grátis: a Etapa 1 de documentos, o Capítulo 1, a checklist “Antes de embarcar” e parte do glossário. Para liberar o livro inteiro, digite o código pessoal que você recebeu na compra.</p>
+        <p>Você está vendo a amostra grátis: o diagnóstico “Descubra seu caminho”, a Etapa 1 de documentos, o Capítulo 1, a checklist “Antes de embarcar” e parte do glossário. Para liberar o livro inteiro, digite o código pessoal que você recebeu na compra.</p>
         <label class="field"><span>Código pessoal</span>
           <input type="text" id="unlock-input" placeholder="Digite o código" autocomplete="off" autocapitalize="characters">
         </label>
