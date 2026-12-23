@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.13.0'; // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.14.0'; // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -91,12 +91,24 @@ function initConta(){
     }catch(e){ msg(e.message); } });
   $('#conta-sair').addEventListener('click',async()=>{
     try{ await contaApi('/conta/sair','POST',{}); }catch(e){}
-    contaGuardar(null); msg('Você saiu. Seu progresso continua neste celular.'); });
+    contaGuardar(null); user.unlocked=false; try{localStorage.removeItem('sm-conteudo-pago');}catch(e){} saveUser(false); msg('Você saiu. Seu progresso continua neste celular.'); setTimeout(()=>location.reload(),600); });
   contaUI(); if(contaLer()){ contaSyncBaixar(); contaProdutos(); }
 }
+function aplicarConteudoPago(p){ if(!p||!book) return;
+  (p.chapters||[]).forEach(pc=>{ const c=book.chapters.find(x=>x.id===pc.id); if(c) c.sections=pc.sections; });
+  (p.glossary||[]).forEach(pg=>{ const g=book.glossary.find(x=>x.name===pg.name); if(g) g.desc=pg.desc; });
+  (p.checklists||[]).forEach(pc=>{ const c=book.checklists.find(x=>x.id===pc.id); if(c) c.items=pc.items; });
+  if(p.folha) book.folha=p.folha; searchIndex=null; }
+async function contaConteudoPago(){
+  try{ const d=await contaApi('/conteudo/manual','GET');
+    try{ localStorage.setItem('sm-conteudo-pago',JSON.stringify(d.conteudo)); }catch(e){}
+    aplicarConteudoPago(d.conteudo); renderHome();
+  }catch(e){} }
 async function contaProdutos(){
   try{ const d=await contaApi('/conta/eu','GET');
     const liberado=(d.liberados||[]).includes('manual');
+    if(liberado) contaConteudoPago();
+    else { try{ localStorage.removeItem('sm-conteudo-pago'); }catch(e){} }
     if(liberado!==!!user.unlocked){ user.unlocked=liberado; saveUser(false); applyUserToUI(); renderHome(); }
     const st=$('#conta-status');
     if(st&&liberado) st.textContent='Você está na conta '+d.email+'. Manual completo liberado pela sua compra — sem código.';
@@ -558,13 +570,13 @@ function renderHome() {
     cont.hidden = false;
   } else { cont.hidden = true; }
   var supBtn=$('#suporte-btn'), supBox=$('#suporte-box');
-  if(supBtn&&supBox) supBtn.addEventListener('click',function(){
+  if(supBtn&&supBox&&!supBtn.dataset.ligado){ supBtn.dataset.ligado='1'; supBtn.addEventListener('click',function(){
     supBox.hidden=!supBox.hidden; supBtn.classList.toggle('selected',!supBox.hidden);
     supBtn.setAttribute('aria-expanded',String(!supBox.hidden));
     var c=contaLer(), em=$('#suporte-email'); if(c&&c.email&&em&&!em.value) em.value=c.email;
-  });
+  }); }
   var supSend=$('#suporte-enviar');
-  if(supSend) supSend.addEventListener('click',async function(){
+  if(supSend&&!supSend.dataset.ligado){ supSend.dataset.ligado='1'; supSend.addEventListener('click',async function(){
     var m=$('#suporte-msg'), texto=($('#suporte-texto').value||'').trim();
     if(texto.length<3){ m.textContent='Escreva sua dúvida em poucas palavras.'; m.className='msg err'; return; }
     supSend.disabled=true; supSend.classList.add('selected'); m.textContent='Enviando…'; m.className='msg';
@@ -578,7 +590,7 @@ function renderHome() {
       $('#suporte-texto').value=''; m.textContent='✓ '+(d.aviso||'Recebido!'); m.className='msg ok';
     }catch(e){ m.textContent=e.message+' Confira a internet e toque em Enviar de novo.'; m.className='msg err'; }
     supSend.disabled=false;
-  });
+  }); }
   $all('[data-etapa-path]').forEach((b) => b.classList.toggle('selected', b.getAttribute('data-etapa-path') === user.etapaPath));
   renderEtapa1Progresso();
   renderHomeWindows();
@@ -1441,6 +1453,8 @@ async function loadContent() {
   const res = await fetch('content/book.json');
   if (!res.ok) throw new Error('conteudo');
   book = await res.json();
+  try{ const cache=JSON.parse(localStorage.getItem('sm-conteudo-pago')||'null');
+    if(cache && user && user.unlocked) aplicarConteudoPago(cache); }catch(e){}
   try {
     const pres = await fetch('content/problemas.json');
     if (pres.ok) { const pj = await pres.json(); problemas = pj.problemas || []; }
@@ -1514,19 +1528,9 @@ function initEvents() {
     renderSettings();
   }));
   $('#unlock-btn').addEventListener('click', () => {
-    const code = ($('#unlock-input').value || '').trim().toUpperCase();
     const msg = $('#unlock-msg');
-    if (codeHash(code) === UNLOCK_HASH) {
-      user.unlocked = true;
-      saveUser(false); // destrave é local: não marca pendência nem viaja pra nuvem
-      searchIndex = null;
-      msg.textContent = '';
-      renderSettings();
-      toast('Conteúdo completo liberado. Boa leitura!');
-    } else {
-      msg.textContent = 'Código não reconhecido. Confira as letras e tente de novo — o código é o que você recebeu na compra.';
-      msg.className = 'msg err';
-    }
+    msg.textContent = 'Não precisa de código: comprou, o conteúdo libera sozinho na sua conta. Entre com o e-mail da compra em "Entrar ou criar conta".';
+    msg.className = 'msg';
   });
   $('#conn-save').addEventListener('click', () => {
     conn.url = ($('#conn-url').value || '').trim();
