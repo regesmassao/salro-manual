@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.12.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.13.0'; // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -557,6 +557,28 @@ function renderHome() {
     $('#home-continue-title').textContent = 'Capítulo ' + ch.n + ' — ' + ch.title;
     cont.hidden = false;
   } else { cont.hidden = true; }
+  var supBtn=$('#suporte-btn'), supBox=$('#suporte-box');
+  if(supBtn&&supBox) supBtn.addEventListener('click',function(){
+    supBox.hidden=!supBox.hidden; supBtn.classList.toggle('selected',!supBox.hidden);
+    supBtn.setAttribute('aria-expanded',String(!supBox.hidden));
+    var c=contaLer(), em=$('#suporte-email'); if(c&&c.email&&em&&!em.value) em.value=c.email;
+  });
+  var supSend=$('#suporte-enviar');
+  if(supSend) supSend.addEventListener('click',async function(){
+    var m=$('#suporte-msg'), texto=($('#suporte-texto').value||'').trim();
+    if(texto.length<3){ m.textContent='Escreva sua dúvida em poucas palavras.'; m.className='msg err'; return; }
+    supSend.disabled=true; supSend.classList.add('selected'); m.textContent='Enviando…'; m.className='msg';
+    try{
+      var c=contaLer(), headers={'Content-Type':'application/json'};
+      if(c&&c.token) headers.Authorization='Bearer '+c.token;
+      var r=await fetch(SALRO_AUTH+'/suporte',{method:'POST',headers:headers,
+        body:JSON.stringify({email:($('#suporte-email').value||'').trim(),produto:$('#suporte-produto').value,mensagem:texto})});
+      var d=await r.json().catch(function(){return{};});
+      if(!r.ok) throw new Error(d.erro||'Não foi possível enviar agora.');
+      $('#suporte-texto').value=''; m.textContent='✓ '+(d.aviso||'Recebido!'); m.className='msg ok';
+    }catch(e){ m.textContent=e.message+' Confira a internet e toque em Enviar de novo.'; m.className='msg err'; }
+    supSend.disabled=false;
+  });
   $all('[data-etapa-path]').forEach((b) => b.classList.toggle('selected', b.getAttribute('data-etapa-path') === user.etapaPath));
   renderEtapa1Progresso();
   renderHomeWindows();
@@ -1582,6 +1604,8 @@ function initEvents() {
   if(contaBtn&&contaBox) contaBtn.addEventListener('click',function(){ setTimeout(function(){ if(!contaBox.hidden) openSheet('Sua conta Salro',contaBox); },0); },true);
   var fbBtn=document.getElementById('o-que-faltou-btn'),fbBox=document.getElementById('o-que-faltou-box');
   if(fbBtn&&fbBox) fbBtn.addEventListener('click',function(){ setTimeout(function(){ if(!fbBox.hidden) openSheet('O que faltou?',fbBox); },0); },true);
+  var supBtn=document.getElementById('suporte-btn'),supBox=document.getElementById('suporte-box');
+  if(supBtn&&supBox) supBtn.addEventListener('click',function(){ setTimeout(function(){ if(!supBox.hidden) openSheet('Suporte Salro',supBox); },0); },true);
 })();
 
 /* v1.11: deslizar esquerda/direita troca aba (telas principais) ou capítulo
