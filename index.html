@@ -121,7 +121,20 @@
       <p class="conta-help" id="conta-status">Sem conta, o Manual funciona normal neste celular. Com conta grátis, seu progresso fica guardado e volta se você trocar de celular.</p>
       <button type="button" class="btn primary block conta-abrir" id="conta-btn" aria-expanded="false"><svg class="salro-ico inline" aria-hidden="true" focusable="false"><use href="#ico-account"></use></svg> Entrar ou criar conta grátis</button>
       <div id="conta-box" hidden>
-        <label class="field"><span>Seu e-mail da compra</span>
+        <div class="conta-secao conta-secao-link">
+          <h3 class="conta-secao-titulo">1. Entrar sem senha</h3>
+          <p class="conta-help">Comprou o Manual? É aqui. Digite o e-mail da compra e toque no botão. Mandamos um botão para esse e-mail: é só tocar nele e você entra, sem senha.</p>
+          <label class="field"><span>Seu e-mail da compra</span>
+            <input type="email" id="conta-email-link" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com">
+          </label>
+          <button type="button" class="btn conta-entrar" id="conta-link-magico">Receber link de entrada no e-mail</button>
+          <p class="msg" id="conta-link-msg" role="status"></p>
+        </div>
+        <p class="conta-ou" aria-hidden="true"><span>ou</span></p>
+        <div class="conta-secao">
+          <h3 class="conta-secao-titulo">2. Entrar com senha</h3>
+          <p class="conta-help">Já criou uma senha antes? Entre com e-mail e senha aqui.</p>
+        <label class="field"><span>Seu e-mail</span>
           <input type="text" data-armadilha tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input type="email" id="conta-email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com">
         </label>
         <label class="field"><span>Sua senha</span><small class="conta-senha-dica">Pelo menos 8 letras ou números.</small>
@@ -132,7 +145,7 @@
           <button type="button" class="conta-link" id="conta-criar">Criar conta grátis</button>
           <span aria-hidden="true">·</span>
           <button type="button" class="conta-link" id="conta-esqueci">Esqueci minha senha</button>
-          <button type="button" class="conta-link" id="conta-link-magico">Receber link de entrada no e-mail</button>
+        </div>
         </div>
         <div id="conta-reset" hidden>
           <p class="conta-help">Mandamos um código de 6 números para o seu e-mail. Ele vale por 30 minutos.</p>

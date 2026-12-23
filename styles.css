@@ -631,3 +631,11 @@ button:active,a:active,.etapa1-path:active,.window-tile:active,.problem-item:act
 input[type="checkbox"]{transition:background-color 220ms ease,border-color 220ms ease,transform 220ms ease}
 input[type="checkbox"]:checked{transform:scale(1.08)}
 @media (prefers-reduced-motion:reduce){.btn-spinner{animation:none}.treme{animation:none}.mais-acoes-box{animation:none}}
+
+/* v1.17.1 conta clara: sem senha x com senha */
+.conta-secao{border:2px solid var(--linha-cartao);border-radius:16px;padding:14px;margin-top:14px;background:#fff}
+.conta-secao-link{border-color:var(--acento-do-app)}
+.conta-secao-titulo{margin:0 0 6px;font-size:19px;color:var(--marinho-casa)}
+.conta-secao .conta-help{margin:0 0 4px}
+.conta-ou{display:flex;align-items:center;gap:12px;margin:16px 0 0;color:var(--texto-secundario);font-weight:800}
+.conta-ou::before,.conta-ou::after{content:"";flex:1;border-top:2px solid var(--linha-cartao)}
