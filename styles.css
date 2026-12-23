@@ -419,8 +419,8 @@ body.font-large .reader-section h3{font-size:22px}
 
 /* ===== Toast ===== */
 #toast{
-  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;
-  background:var(--marinho-casa);color:var(--creme-casa);font-weight:600;font-size:14.5px;
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:999;
+  background:var(--marinho-casa);color:#fff;font-weight:700;font-size:16px;
   padding:11px 18px;border-radius:99px;box-shadow:0 6px 24px rgba(9,24,53,.30);max-width:88vw;text-align:center;
 }
 
