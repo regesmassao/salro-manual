@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.16.0'; // segurança 2: CSP, anti-bot invisível, sessão rotativa, URL segura // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.17.0'; // link mágico: botão no e-mail entra logado // segurança 2: CSP, anti-bot invisível, sessão rotativa, URL segura // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -121,7 +121,25 @@ function initConta(){
   $('#conta-sair').addEventListener('click',async()=>{
     try{ await contaApi('/conta/sair','POST',{}); }catch(e){}
     contaGuardar(null); user.unlocked=false; try{localStorage.removeItem('sm-conteudo-pago');}catch(e){} saveUser(false); msg('Você saiu. Seu progresso continua neste celular.'); setTimeout(()=>location.reload(),600); });
-  contaUI(); if(contaLer()){ contaSyncBaixar(); contaProdutos(); }
+  const btnLink=$('#conta-link-magico');
+  if(btnLink) btnLink.addEventListener('click',async()=>{ msg('Um momento…'); btnCarregando(btnLink,'Enviando link…');
+    try{ const d=await contaApi('/conta/link-magico/pedir','POST',{email:email(),...antiBot()});
+      msg(d.aviso||'Confira seu e-mail e toque no botão para entrar.'); btnPronto(btnLink,'Link enviado');
+    }catch(e){ msg(e.message); btnErro(btnLink); } });
+  contaUI();
+  /* Link mágico do e-mail (#acesso=TOKEN): entra logado sem digitar.
+     Token sai da barra de endereço na hora; uso único no servidor. */
+  const mAcesso=(location.hash||'').match(/acesso=([A-Za-z0-9_-]{20,128})/);
+  if(mAcesso){
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    msg('Entrando pela sua compra…');
+    contaApi('/conta/link-magico','POST',{token:mAcesso[1]})
+      .then(d=>{ contaGuardar({token:d.token,email:d.email});
+        msg('Pronto! Você entrou com '+d.email+'. Seu acesso já está liberado.');
+        toast('✓ Você entrou. Manual liberado.',3500);
+        contaSyncBaixar(); contaProdutos(); })
+      .catch(e=>{ msg(e.message); box.hidden=false; });
+  } else if(contaLer()){ contaSyncBaixar(); contaProdutos(); }
 }
 function aplicarConteudoPago(p){ if(!p||!book) return;
   (p.chapters||[]).forEach(pc=>{ const c=book.chapters.find(x=>x.id===pc.id); if(c) c.sections=pc.sections; });
