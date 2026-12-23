@@ -1609,7 +1609,7 @@ function initEvents() {
   var fbBtn=document.getElementById('o-que-faltou-btn'),fbBox=document.getElementById('o-que-faltou-box');
   if(fbBtn&&fbBox) fbBtn.addEventListener('click',function(){ setTimeout(function(){ if(!fbBox.hidden) openSheet('O que faltou?',fbBox); },0); },true);
   var supBtn=document.getElementById('suporte-btn'),supBox=document.getElementById('suporte-box');
-  if(supBtn&&supBox) supBtn.addEventListener('click',function(){ setTimeout(function(){ if(!supBox.hidden) openSheet('Suporte Salro',supBox); },0); },true);
+  if(supBtn&&supBox&&!supBtn.dataset.ligado){ supBtn.dataset.ligado='1'; supBtn.addEventListener('click',function(){ setTimeout(function(){ if(!supBox.hidden) openSheet('Suporte Salro',supBox); },0); },true);
 })();
 
 /* v1.11: deslizar esquerda/direita troca aba (telas principais) ou capítulo
