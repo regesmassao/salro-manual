@@ -613,3 +613,21 @@ button:active,a:active,.etapa1-path:active,.window-tile:active,.problem-item:act
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sheet-head h2{font-size:20px;color:#091835;margin:0}
 .sheet-close{width:44px;height:44px;border-radius:50%;border:2px solid #091835;background:#fff;font-size:18px;color:#091835}
+
+/* v1.15 botões que respondem — papel claro/marinho, sem vidro, sem bounce */
+.btn-carregando{opacity:.92}
+.btn-spinner{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-3px;animation:btnGira 700ms linear infinite}
+@keyframes btnGira{to{transform:rotate(360deg)}}
+.btn-ok{background:#0B7A55!important;border-color:#0B7A55!important;color:#fff!important}
+.treme{animation:tremeErro 320ms ease}
+@keyframes tremeErro{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.chapter-row .ch-meta{line-height:1.35}
+.mais-acoes{margin:18px 0}.mais-acoes-btn{width:100%;text-align:center;font-weight:700}
+.mais-acoes-box{display:grid;gap:8px;margin-top:8px;animation:viewIn 220ms ease}
+.mais-acoes-box .btn{text-align:left}
+/* interruptor suave: segmented/radio/check deslizam sem quique */
+.seg button,.radio-item,.check-item,.step-check{transition:background-color 220ms ease,color 220ms ease,border-color 220ms ease,transform 220ms ease}
+.seg button.sel{transform:scale(1.02)}
+input[type="checkbox"]{transition:background-color 220ms ease,border-color 220ms ease,transform 220ms ease}
+input[type="checkbox"]:checked{transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.btn-spinner{animation:none}.treme{animation:none}.mais-acoes-box{animation:none}}
