@@ -63,7 +63,7 @@
     <div class="card etapa1-card">
       <p class="card-label">Etapa 1 — comece aqui</p>
       <h2 class="etapa1-title">Quais documentos eu junto primeiro?</h2>
-      <p class="etapa1-help">Não sabe qual é o seu caso? Responda 16 perguntas curtas, uma por tela. No fim, o Manual mostra seu caminho provável, onde pode travar e os próximos passos. É grátis, sem código.</p>
+      <p class="etapa1-help">16 perguntas curtas. No fim: seu caminho, onde pode travar e o próximo passo. Grátis.</p>
       <button type="button" class="diag-main-btn" id="diag-start"><span class="diag-main-name">Descubra seu caminho</span><span class="diag-main-sub">16 perguntas · uma por tela · grátis →</span></button>
       <p class="etapa1-direct">Já sabe o seu caso? Toque direto:</p>
       <div class="etapa1-grid" role="group" aria-label="Etapa 1: documentos pelo seu caso">
@@ -72,7 +72,6 @@
         <button type="button" class="etapa1-path" data-etapa-path="etapa1-yonsei"><span class="etapa1-check" aria-hidden="true">✓</span><span class="etapa1-name">Yonsei</span><span class="etapa1-sub">Bisneto(a) de japonês</span></button>
         <button type="button" class="etapa1-path" data-etapa-path="etapa1-working-holiday"><span class="etapa1-check" aria-hidden="true">✓</span><span class="etapa1-name">Working Holiday</span><span class="etapa1-sub">Sem descendência · 18 a 30 anos</span></button>
       </div>
-      <p class="etapa1-note">Mapa baseado nas fontes oficiais do Japão consultadas em 23/12/2026. Não é promessa de visto: quem decide é o governo japonês.</p>
     </div>
     <div class="card home-search-card">
       <p class="problem-q">Qual é o problema?</p>
@@ -87,14 +86,9 @@
     <p class="view-intro">Toque numa janelinha e veja só os capítulos daquele momento.</p>
     <div id="home-windows" class="window-grid" role="group" aria-label="Começar por momento"></div>
     <div id="home-window-panel" class="window-panel" hidden></div>
-    <h2 class="view-h">Problemas comuns</h2>
+    <h2 class="view-h view-h-small">Problemas comuns</h2>
     <div id="home-problems"></div>
     <button type="button" class="btn ghost block" id="home-problems-all">Ver todos os problemas</button>
-    <div class="card moment-card">
-      <p class="card-label">Onde você está?</p>
-      <p class="moment-name" id="home-moment-name">—</p>
-      <button type="button" class="btn small ghost" id="home-change-moment">Trocar o momento</button>
-    </div>
     <div class="card" id="home-continue-card" hidden>
       <p class="card-label">Continue de onde parou</p>
       <p class="continue-title" id="home-continue-title"></p>
@@ -116,7 +110,7 @@
       </div>
       <p class="msg" id="etapa1-lembrete-msg" role="status"></p>
     </div>
-    <div class="card conta-card">
+    <div class="card conta-card conta-compacta">
       <div class="conta-foto" role="img" aria-label="Templo em Asakusa, Tóquio, ao entardecer, com a Tokyo Skytree ao fundo"></div>
       <div class="conta-corpo">
       <h2 class="conta-titulo">Sua conta Salro</h2>
@@ -153,7 +147,7 @@
       <p class="conta-termos"><button type="button" class="conta-termos-btn" data-goto="terms">Termos</button> · <button type="button" class="conta-termos-btn" data-goto="terms">Privacidade</button></p>
       </div>
     </div>
-    <div class="card o-que-faltou-card">
+    <div class="card o-que-faltou-card conta-compacta">
       <p class="card-label">O que faltou?</p>
       <p class="o-que-faltou-help">Não achou uma resposta, ou algo ficou confuso? Conte aqui. Vai sem seu nome — só o texto, para melhorar o Manual.</p>
       <button type="button" class="btn primary block" id="o-que-faltou-btn" aria-expanded="false"><svg class="salro-ico inline" aria-hidden="true" focusable="false"><use href="#ico-feedback"></use></svg> Contar o que faltou</button>
@@ -345,6 +339,7 @@
     </div>
     <footer class="app-footer"><div class="tree-mark" aria-hidden="true"></div><p class="footer-phrase">Valorizando cada momento.</p><span class="footer-version"></span></footer>
   </section>
+<div id="sheet-backdrop" class="sheet-backdrop" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-grab" aria-hidden="true"></div><div class="sheet-head"><h2 id="sheet-title"></h2><button type="button" class="sheet-close" id="sheet-close" aria-label="Fechar">✕</button></div><div id="sheet-body"></div></div></div>
 </main>
 
 <nav id="tabbar" aria-label="Navegação principal">
