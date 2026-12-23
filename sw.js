@@ -4,7 +4,7 @@
      NUNCA entram no cache — vão sempre à rede.
    - Troca de versão é atômica: um único nome de cache por versão; ao ativar,
      todos os caches antigos são apagados. */
-const CACHE = 'salro-manual-v1-7-0';
+const CACHE = 'salro-manual-v1-8-0';
 const SHELL = [
   './',
   './index.html',

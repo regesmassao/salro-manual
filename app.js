@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.7.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.8.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -71,7 +71,7 @@ function initConta(){
     btn.classList.toggle('selected',!box.hidden); if(!box.hidden)$('#conta-email').focus(); });
   async function entrar(rota,okMsg){ msg('Um momento…');
     try{ const d=await contaApi(rota,'POST',{email:email(),senha:senha()});
-      contaGuardar({token:d.token,email:d.email}); msg(okMsg); contaSyncBaixar();
+      contaGuardar({token:d.token,email:d.email}); msg(okMsg); contaSyncBaixar(); contaProdutos();
     }catch(e){ msg(e.message); } }
   $('#conta-entrar').addEventListener('click',()=>entrar('/conta/entrar','Pronto! Você entrou. Progresso guardado na conta.'));
   $('#conta-criar').addEventListener('click',()=>entrar('/conta/criar','Conta criada! Seu progresso agora fica guardado.'));
@@ -88,7 +88,15 @@ function initConta(){
   $('#conta-sair').addEventListener('click',async()=>{
     try{ await contaApi('/conta/sair','POST',{}); }catch(e){}
     contaGuardar(null); msg('Você saiu. Seu progresso continua neste celular.'); });
-  contaUI(); if(contaLer()) contaSyncBaixar();
+  contaUI(); if(contaLer()){ contaSyncBaixar(); contaProdutos(); }
+}
+async function contaProdutos(){
+  try{ const d=await contaApi('/conta/eu','GET');
+    const liberado=(d.liberados||[]).includes('manual');
+    if(liberado!==!!user.unlocked){ user.unlocked=liberado; saveUser(false); applyUserToUI(); renderHome(); }
+    const st=$('#conta-status');
+    if(st&&liberado) st.textContent='Você está na conta '+d.email+'. Manual completo liberado pela sua compra — sem código.';
+  }catch(e){}
 }
 
 const MOMENTS = [
@@ -495,6 +503,41 @@ function animateHeroProgress(pct) {
   }
   requestAnimationFrame(step);
 }
+
+function etapa1Lista(){ if(!book||!user.etapaPath) return null;
+  return book.checklists.find(c=>c.id===user.etapaPath)||null; }
+function renderEtapa1Progresso(){
+  const fill=$('#etapa1-fill'), txt=$('#etapa1-texto'), prox=$('#etapa1-proximo');
+  if(!fill||!txt) return;
+  const cl=etapa1Lista();
+  if(!cl){ fill.style.transform='scaleX(0)'; txt.textContent='Escolha seu caminho acima para começar.';
+    if(prox)prox.textContent=''; return; }
+  const feitos=cl.items.filter(it=>user.checks[it.id]&&user.checks[it.id].v);
+  const pct=cl.items.length?Math.round(feitos.length/cl.items.length*100):0;
+  fill.style.transform='scaleX('+(pct/100)+')';
+  $('#etapa1-track').setAttribute('aria-valuenow',String(pct));
+  txt.textContent=pct+'% da Etapa 1 ('+feitos.length+' de '+cl.items.length+' documentos)';
+  const proximo=cl.items.find(it=>!(user.checks[it.id]&&user.checks[it.id].v));
+  if(prox) prox.textContent=proximo?('Próximo documento: '+proximo.text):'Etapa 1 completa. Parabéns!';
+  const lem=localStorage.getItem('sm-lembrete-etapa1');
+  const msg=$('#etapa1-lembrete-msg');
+  if(msg&&lem&&Number(lem)<=Date.now()&&proximo)
+    msg.textContent='🔔 Lembrete: hoje é dia de juntar o próximo documento da Etapa 1.';
+}
+function initEtapa1Progresso(){
+  const abrir=$('#etapa1-abrir'), lem=$('#etapa1-lembrete');
+  if(abrir) abrir.addEventListener('click',()=>{ abrir.classList.add('selected');
+    if(user.etapaPath) openChecklist(user.etapaPath);
+    else toast('Escolha seu caminho na Etapa 1 primeiro.'); });
+  if(lem) lem.addEventListener('click',async()=>{ lem.classList.add('selected');
+    const amanha=new Date(); amanha.setDate(amanha.getDate()+1); amanha.setHours(9,0,0,0);
+    try{ localStorage.setItem('sm-lembrete-etapa1',String(amanha.getTime())); }catch(e){}
+    if('Notification' in window && Notification.permission==='default'){
+      try{ await Notification.requestPermission(); }catch(e){} }
+    const msg=$('#etapa1-lembrete-msg');
+    if(msg) msg.textContent='Lembrete marcado para amanhã às 9h. Ao abrir o Manual, ele aparece aqui.';
+    toast('Lembrete marcado para amanhã às 9h.'); });
+}
 function renderHome() {
   const m = MOMENTS.find((x) => x.id === user.moment);
   $('#home-moment-name').textContent = m ? m.name : 'Escolha seu momento para começar';
@@ -509,6 +552,7 @@ function renderHome() {
     cont.hidden = false;
   } else { cont.hidden = true; }
   $all('[data-etapa-path]').forEach((b) => b.classList.toggle('selected', b.getAttribute('data-etapa-path') === user.etapaPath));
+  renderEtapa1Progresso();
   renderHomeWindows();
   renderHomeProblems();
   renderFooters();
@@ -1498,7 +1542,7 @@ function initEvents() {
     return;
   }
   initStatic();
-  initConta();
+  initConta(); initEtapa1Progresso();
   salroEvento('manual_abriu','');
   applyUserToUI();
   if (!user.onboarded) showOnboarding();
