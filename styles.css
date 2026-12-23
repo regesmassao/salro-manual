@@ -573,3 +573,23 @@ button:active{outline:2px solid var(--acento-do-app);outline-offset:1px}
 .conta-link{appearance:none;border:0;background:none;font:inherit;font-weight:700;color:var(--marinho-casa);padding:10px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .conta-termos{text-align:center;color:var(--texto-secundario);font-size:13.5px;margin:8px 0 0}
 .conta-termos-btn{appearance:none;border:0;background:none;font:inherit;color:inherit;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* ===== Ícones próprios Salro v2 (v1.10.0): duotone, squircle, sem emoji ===== */
+.salro-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.salro-ico{width:30px;height:30px;flex:none;display:inline-block;vertical-align:-8px;filter:drop-shadow(0 2px 3px rgba(9,24,53,.18))}
+.salro-ico.inline{width:21px;height:21px;vertical-align:-5px}
+.how-card .how-ico .salro-ico{width:40px;height:40px}
+.window-tile .w-ico .salro-ico{width:46px;height:46px}
+.menu-item>span .salro-ico{width:34px;height:34px}
+#tabbar button .salro-ico{width:27px;height:27px;vertical-align:0}
+#tabbar button.active{color:var(--acento-do-app);background:#FFF1E8}
+#tabbar button.active .salro-ico{box-shadow:0 0 0 2.5px var(--acento-do-app);border-radius:30%}
+.fav-btn .salro-ico{width:27px;height:27px;vertical-align:-7px}
+.ch-lock .salro-ico{width:24px;height:24px;vertical-align:-6px}
+.ch-n .salro-ico{width:30px;height:30px;vertical-align:-9px}
+.sync-pill .salro-ico{width:18px;height:18px;vertical-align:-4px}
+/* Toque marcado em outra cor (regra 21/12): todo tocável responde na hora */
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+button,.chapter-row,.result-row,.menu-item,.problem-card,.radio-item,.window-tile,.etapa1-path,.diag-opt,.fav-btn{transition:transform 160ms ease-out,background-color 160ms ease-out,box-shadow 160ms ease-out,border-color 160ms ease-out}
+button:active,.chapter-row:active,.result-row:active,.menu-item:active,.problem-card:active,.radio-item:active,.window-tile:active,.etapa1-path:active,.diag-opt:active,.fav-btn:active{transform:scale(.98);outline:2.5px solid var(--acento-do-app);outline-offset:1px;box-shadow:0 0 0 4px rgba(230,0,18,.14)}
+.window-tile[aria-expanded="true"],.menu-item.selected,.fav-btn.on{border-color:var(--acento-do-app);box-shadow:inset 0 0 0 1.5px var(--acento-do-app);background:#FFF7EF}
