@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.6.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.7.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -24,6 +24,71 @@ async function salroFeedback(texto){
   const r=await fetch(SALRO_CONTADOR+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({texto:texto,versao:APP_VERSION})});
   if(!r.ok) throw new Error('feedback nao enviado');
+}
+
+
+/* Conta opcional (v1.7.0): e-mail/senha no Worker salro-auth + Neon.
+   Sem conta = tudo local como antes. Token só neste aparelho. Sync = progresso
+   (checklist/leitura), nunca código de compra. */
+const SALRO_AUTH = 'https://salro-auth.salro.workers.dev';
+const LS_CONTA = 'sm-conta';
+function contaLer(){ try{ return JSON.parse(localStorage.getItem(LS_CONTA)||'null'); }catch(e){ return null; } }
+function contaGuardar(c){ try{ c?localStorage.setItem(LS_CONTA,JSON.stringify(c)):localStorage.removeItem(LS_CONTA); }catch(e){} contaUI(); }
+async function contaApi(rota, metodo, corpo){
+  const c=contaLer();
+  const r=await fetch(SALRO_AUTH+rota,{method:metodo,headers:{'Content-Type':'application/json',
+    ...(c&&c.token?{Authorization:'Bearer '+c.token}:{})},body:corpo?JSON.stringify(corpo):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.erro||'Não deu agora. Tente de novo daqui a pouco.');
+  return d;
+}
+let contaSyncTimer=null;
+function contaSyncAgendar(){ if(!contaLer())return; clearTimeout(contaSyncTimer);
+  contaSyncTimer=setTimeout(()=>{ const p={...user}; delete p.unlocked;
+    contaApi('/sync/manual','PUT',{progresso:p}).catch(()=>{}); },3000); }
+async function contaSyncBaixar(){
+  try{ const d=await contaApi('/sync/manual','GET');
+    if(d.progresso && (d.progresso.updatedAt||0)>(user.updatedAt||0)){
+      const desbloqueado=user.unlocked; user=Object.assign(defaultUser(),d.progresso);
+      user.unlocked=desbloqueado; saveUser(false); applyUserToUI(); renderHome();
+    } else contaSyncAgendar();
+  }catch(e){}
+}
+function contaUI(){
+  const c=contaLer(), st=$('#conta-status'), btn=$('#conta-btn'), sair=$('#conta-sair');
+  if(!st) return;
+  if(c&&c.email){ st.textContent='Você está na conta '+c.email+'. Seu progresso é guardado automaticamente.';
+    btn.textContent='👤 Minha conta'; if(sair)sair.hidden=false; }
+  else { st.textContent='Sem conta, o Manual funciona normal neste celular. Com conta grátis, seu progresso fica guardado e volta se você trocar de celular.';
+    btn.textContent='👤 Entrar ou criar conta grátis'; if(sair)sair.hidden=true; }
+}
+function initConta(){
+  const btn=$('#conta-btn'), box=$('#conta-box'); if(!btn||!box) return;
+  const msg=t=>{ const m=$('#conta-msg'); if(m)m.textContent=t; };
+  const email=()=>($('#conta-email').value||'').trim().toLowerCase();
+  const senha=()=>$('#conta-senha').value||'';
+  btn.addEventListener('click',()=>{ box.hidden=!box.hidden; btn.setAttribute('aria-expanded',String(!box.hidden));
+    btn.classList.toggle('selected',!box.hidden); if(!box.hidden)$('#conta-email').focus(); });
+  async function entrar(rota,okMsg){ msg('Um momento…');
+    try{ const d=await contaApi(rota,'POST',{email:email(),senha:senha()});
+      contaGuardar({token:d.token,email:d.email}); msg(okMsg); contaSyncBaixar();
+    }catch(e){ msg(e.message); } }
+  $('#conta-entrar').addEventListener('click',()=>entrar('/conta/entrar','Pronto! Você entrou. Progresso guardado na conta.'));
+  $('#conta-criar').addEventListener('click',()=>entrar('/conta/criar','Conta criada! Seu progresso agora fica guardado.'));
+  $('#conta-esqueci').addEventListener('click',async()=>{ msg('Um momento…');
+    try{ const d=await contaApi('/senha/esqueci','POST',{email:email()});
+      $('#conta-reset').hidden=false; msg(d.aviso||'Confira seu e-mail.'); $('#conta-codigo').focus();
+    }catch(e){ msg(e.message); } });
+  $('#conta-redefinir').addEventListener('click',async()=>{ msg('Um momento…');
+    try{ const d=await contaApi('/senha/redefinir','POST',{email:email(),
+        codigo:($('#conta-codigo').value||'').trim(),senha:$('#conta-senha-nova').value||''});
+      contaGuardar({token:d.token,email:d.email}); $('#conta-reset').hidden=true;
+      msg('Senha nova criada e você já entrou.'); contaSyncBaixar();
+    }catch(e){ msg(e.message); } });
+  $('#conta-sair').addEventListener('click',async()=>{
+    try{ await contaApi('/conta/sair','POST',{}); }catch(e){}
+    contaGuardar(null); msg('Você saiu. Seu progresso continua neste celular.'); });
+  contaUI(); if(contaLer()) contaSyncBaixar();
 }
 
 const MOMENTS = [
@@ -209,6 +274,7 @@ function changed() {
   saveUser(true);
   try { localStorage.setItem(LS_DIRTY, '1'); } catch (e) {}
   schedulePush();
+  contaSyncAgendar();
   updateConnStatus();
 }
 function isDirty() { try { return localStorage.getItem(LS_DIRTY) === '1'; } catch (e) { return false; } }
@@ -1432,6 +1498,7 @@ function initEvents() {
     return;
   }
   initStatic();
+  initConta();
   salroEvento('manual_abriu','');
   applyUserToUI();
   if (!user.onboarded) showOnboarding();
