@@ -159,6 +159,24 @@
         <p class="msg" id="o-que-faltou-msg" role="status"></p>
       </div>
     </div>
+    <div class="card conta-compacta">
+      <p class="card-label">Precisa de ajuda?</p>
+      <p class="o-que-faltou-help">Compra não liberou, conta ou dúvida no Manual? Fale com a gente aqui. Respondemos no seu e-mail.</p>
+      <button type="button" class="btn primary block" id="suporte-btn" aria-expanded="false">Falar com o suporte</button>
+      <div id="suporte-box" hidden>
+        <label class="field"><span>Seu e-mail da compra</span>
+          <input type="email" id="suporte-email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com">
+        </label>
+        <label class="field"><span>Produto</span>
+          <select id="suporte-produto"><option value="manual">Salro Manual</option><option value="salario">Salário</option><option value="recibos">Recibos</option><option value="meu-ir">Meu IR</option><option value="outro">Outro</option></select>
+        </label>
+        <label class="field"><span>Como podemos ajudar?</span>
+          <textarea id="suporte-texto" rows="4" maxlength="2000" placeholder="Ex.: comprei e o capítulo continua bloqueado"></textarea>
+        </label>
+        <button type="button" class="btn primary block" id="suporte-enviar">Enviar para o suporte</button>
+        <p class="msg" id="suporte-msg" role="status"></p>
+      </div>
+    </div>
     <div id="terms-notice" class="terms-notice" hidden>
       <p>Bem-vindo ao Salro Manual. Ao usar o app, você concorda com os <strong>Termos de Uso</strong>.</p>
       <div class="btn-row">
