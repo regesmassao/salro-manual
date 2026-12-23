@@ -542,3 +542,9 @@ body.font-large .reader-section h3{font-size:22px}
 .diag-small{font-size:14px;color:var(--texto-secundario);line-height:1.55}
 button:active{outline:2px solid var(--acento-do-app);outline-offset:1px}
 .check-item.done{border-color:var(--confirmacao);box-shadow:inset 0 0 0 1px var(--confirmacao)}
+
+/* v1.6.0 — o que faltou (contador anônimo) */
+.o-que-faltou-help{margin:0 0 12px}
+#o-que-faltou-btn.selected,#o-que-faltou-enviar.selected{outline:3px solid var(--acento-do-app);outline-offset:2px}
+#o-que-faltou-box{margin-top:12px}
+#o-que-faltou-texto{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px}
