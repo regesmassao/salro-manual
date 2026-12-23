@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.10.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.11.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -546,7 +546,7 @@ function initEtapa1Progresso(){
 }
 function renderHome() {
   const m = MOMENTS.find((x) => x.id === user.moment);
-  $('#home-moment-name').textContent = m ? m.name : 'Escolha seu momento para começar';
+  var _hmn=$('#home-moment-name'); if(_hmn)_hmn.textContent = m ? m.name : 'Escolha seu momento para começar';
   const pct = totalProgress();
   $('#home-progress-fill').style.transform = 'scaleX(' + (pct / 100) + ')';
   $('#home-progress-track').setAttribute('aria-valuenow', String(pct));
@@ -1456,7 +1456,7 @@ function initEvents() {
     salroEvento('etapa1_abriu', id);
     openChecklist(id);
   }));
-  $('#home-change-moment').addEventListener('click', () => showView('settings'));
+  var _hcm=$('#home-change-moment'); if(_hcm)_hcm.addEventListener('click', () => showView('settings'));
   $('#home-continue-btn').addEventListener('click', () => {
     if (user.lastRead) openChapter(chapterById(user.lastRead.ch).n, { secId: user.lastRead.sec });
   });
@@ -1542,7 +1542,7 @@ function initEvents() {
   try {
     await loadContent();
   } catch (e) {
-    $('#home-moment-name').textContent = 'Não foi possível carregar o conteúdo do livro.';
+    var _hmn2=$('#home-moment-name'); if(_hmn2)_hmn2.textContent = 'Não foi possível carregar o conteúdo do livro.';
     $('#home-window-panel').hidden = false;
     $('#home-window-panel').innerHTML = '<p class="empty-note">Conecte uma vez para baixar o Manual. Depois da primeira abertura, o livro e a busca por problema funcionam sem internet.</p>';
     return;
@@ -1554,4 +1554,61 @@ function initEvents() {
   if (!user.onboarded) showOnboarding();
   else showView('home', false);
   if (connReady()) { if (isDirty()) syncPush(); else syncPull(true); }
+})();
+
+/* v1.11 exemplo: janelinha (sheet) só detalhe curto — conta e feedback.
+   Leitura/checklist/diagnóstico continuam tela própria. Fecha e volta ao mesmo lugar. */
+(function(){
+  var backdrop=document.getElementById('sheet-backdrop'),body=document.getElementById('sheet-body'),
+      title=document.getElementById('sheet-title'),closeBtn=document.getElementById('sheet-close');
+  if(!backdrop) return;
+  var moved=null,home=null,lastFocus=null,scrollY=0;
+  function openSheet(t,node){
+    lastFocus=document.activeElement; scrollY=window.scrollY;
+    title.textContent=t; moved=node; home=node.parentNode;
+    node.hidden=false; body.appendChild(node); backdrop.hidden=false;
+    document.body.style.overflow='hidden'; closeBtn.focus();
+  }
+  function closeSheet(){
+    if(moved&&home){ moved.hidden=true; home.appendChild(moved); }
+    backdrop.hidden=true; document.body.style.overflow='';
+    window.scrollTo(0,scrollY); if(lastFocus) lastFocus.focus();
+    moved=null;
+  }
+  closeBtn.addEventListener('click',closeSheet);
+  backdrop.addEventListener('click',function(e){ if(e.target===backdrop) closeSheet(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!backdrop.hidden) closeSheet(); });
+  var contaBtn=document.getElementById('conta-btn'),contaBox=document.getElementById('conta-box');
+  if(contaBtn&&contaBox) contaBtn.addEventListener('click',function(){ setTimeout(function(){ if(!contaBox.hidden) openSheet('Sua conta Salro',contaBox); },0); },true);
+  var fbBtn=document.getElementById('o-que-faltou-btn'),fbBox=document.getElementById('o-que-faltou-box');
+  if(fbBtn&&fbBox) fbBtn.addEventListener('click',function(){ setTimeout(function(){ if(!fbBox.hidden) openSheet('O que faltou?',fbBox); },0); },true);
+})();
+
+/* v1.11: deslizar esquerda/direita troca aba (telas principais) ou capítulo
+   (leitura). Só gesto bem horizontal e rápido — rolagem vertical nunca briga. */
+(function(){
+  var x0=null,y0=null,t0=0;
+  document.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1){ x0=null; return; }
+    var t=e.target;
+    if(t.closest && t.closest('input,textarea,select,[contenteditable],#sheet-backdrop:not([hidden])')){ x0=null; return; }
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now();
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null||!e.changedTouches.length) return;
+    var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    x0=null;
+    if(Date.now()-t0>600||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2) return;
+    var dir=dx<0?1:-1; /* desliza p/ esquerda = próximo */
+    if(currentView==='reader'&&currentChapter){
+      var alvo=chapterByN(currentChapter.n+dir);
+      if(alvo) openChapter(alvo.n);
+      return;
+    }
+    var i=TAB_VIEWS.indexOf(currentView);
+    if(i<0) return;
+    var j=i+dir;
+    if(j<0||j>=TAB_VIEWS.length) return;
+    viewStack=[]; showView(TAB_VIEWS[j],false);
+  },{passive:true});
 })();

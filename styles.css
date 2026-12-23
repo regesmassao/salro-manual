@@ -593,3 +593,23 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 button,.chapter-row,.result-row,.menu-item,.problem-card,.radio-item,.window-tile,.etapa1-path,.diag-opt,.fav-btn{transition:transform 160ms ease-out,background-color 160ms ease-out,box-shadow 160ms ease-out,border-color 160ms ease-out}
 button:active,.chapter-row:active,.result-row:active,.menu-item:active,.problem-card:active,.radio-item:active,.window-tile:active,.etapa1-path:active,.diag-opt:active,.fav-btn:active{transform:scale(.98);outline:2.5px solid var(--acento-do-app);outline-offset:1px;box-shadow:0 0 0 4px rgba(230,0,18,.14)}
 .window-tile[aria-expanded="true"],.menu-item.selected,.fav-btn.on{border-color:var(--acento-do-app);box-shadow:inset 0 0 0 1.5px var(--acento-do-app);background:#FFF7EF}
+
+/* v1.11 exemplo simplificado — janelinha opção 3 só onde faz sentido */
+button,a,input,textarea,label.field,.etapa1-path,.window-tile,.problem-item,.chapter-item,.check-item{-webkit-tap-highlight-color:transparent}
+button:active,a:active,.etapa1-path:active,.window-tile:active,.problem-item:active,.chapter-item:active{transform:scale(.98);outline:3px solid #E60012;outline-offset:2px;transition:transform 160ms ease,outline-color 160ms ease}
+#tabbar button:active{background:#FCE0DC;color:#E60012}
+.view{animation:viewIn 220ms ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}button:active{transform:none}}
+.card{margin-bottom:16px}
+.etapa1-help,.problem-help,.conta-help,.o-que-faltou-help{font-size:15px;line-height:1.5}
+.view-h-small{font-size:18px;margin-top:20px}
+.conta-compacta .conta-foto{height:110px}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(9,24,53,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet-backdrop[hidden]{display:none}
+.sheet{background:#FFFDF7;width:100%;max-width:560px;max-height:88dvh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(9,24,53,.35);animation:sheetUp 260ms ease}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-grab{width:44px;height:5px;border-radius:99px;background:#C9A227;margin:2px auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-head h2{font-size:20px;color:#091835;margin:0}
+.sheet-close{width:44px;height:44px;border-radius:50%;border:2px solid #091835;background:#fff;font-size:18px;color:#091835}
