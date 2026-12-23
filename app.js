@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.15.1'; // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.16.0'; // segurança 2: CSP, anti-bot invisível, sessão rotativa, URL segura // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -58,6 +58,10 @@ async function copiarTexto(texto,btn){
       ok=document.execCommand('copy'); ta.remove(); }catch(e){ ok=false; } }
   if(ok){ btnPronto(btn,'Copiado'); toast('✓ Copiado',2000); }
   else { btnErro(btn); toast('Não deu para copiar agora.',2000); } }
+const FORM_ABERTO_EM = Date.now();
+function antiBot(){ const a=document.querySelector('[data-armadilha]'); return {armadilha:a?a.value:'',tempoMs:Date.now()-FORM_ABERTO_EM}; }
+function urlSegura(u){ try{ const x=new URL(String(u||'')); const ok=['www.moj.go.jp','www.br.emb-japan.go.jp','regesmassao.github.io','salro.com.br','www.salro.com.br'];
+  return x.protocol==='https:'&&ok.includes(x.hostname)?x.href:'#'; }catch(e){ return '#'; } }
 function contaLer(){ try{ return JSON.parse(localStorage.getItem(LS_CONTA)||'null'); }catch(e){ return null; } }
 function contaGuardar(c){ try{ if(c){ localStorage.setItem(LS_CONTA,JSON.stringify(c)); localStorage.setItem(LS_ULTIMO_ACESSO,'email'); } else localStorage.removeItem(LS_CONTA); }catch(e){} contaUI(); }
 async function contaApi(rota, metodo, corpo){
@@ -66,6 +70,7 @@ async function contaApi(rota, metodo, corpo){
     ...(c&&c.token?{Authorization:'Bearer '+c.token}:{})},body:corpo?JSON.stringify(corpo):undefined});
   const d=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.erro||'Não deu agora. Tente de novo daqui a pouco.');
+  if(d.tokenNovo&&c&&c.email) contaGuardar({token:d.tokenNovo,email:c.email});
   return d;
 }
 let contaSyncTimer=null;
@@ -98,13 +103,13 @@ function initConta(){
   btn.addEventListener('click',()=>{ contaUI(); box.hidden=!box.hidden; btn.setAttribute('aria-expanded',String(!box.hidden));
     btn.classList.toggle('selected',!box.hidden); if(!box.hidden)$('#conta-email').focus(); });
   async function entrar(rota,okMsg,btn){ msg('Um momento…'); btnCarregando(btn,rota.includes('criar')?'Criando conta…':'Entrando…');
-    try{ const d=await contaApi(rota,'POST',{email:email(),senha:senha()});
+    try{ const d=await contaApi(rota,'POST',{email:email(),senha:senha(),...antiBot()});
       contaGuardar({token:d.token,email:d.email}); msg(okMsg); btnPronto(btn,rota.includes('criar')?'Conta criada':'Você entrou'); contaSyncBaixar(); contaProdutos();
     }catch(e){ msg(e.message); btnErro(btn); tremer($('#conta-box')); } }
   $('#conta-entrar').addEventListener('click',()=>entrar('/conta/entrar','Pronto! Você entrou. Progresso guardado na conta.',$('#conta-entrar')));
   $('#conta-criar').addEventListener('click',()=>entrar('/conta/criar','Conta criada! Seu progresso agora fica guardado.',$('#conta-criar')));
   $('#conta-esqueci').addEventListener('click',async()=>{ const b=$('#conta-esqueci'); msg('Um momento…'); btnCarregando(b,'Enviando código…');
-    try{ const d=await contaApi('/senha/esqueci','POST',{email:email()});
+    try{ const d=await contaApi('/senha/esqueci','POST',{email:email(),...antiBot()});
       $('#conta-reset').hidden=false; msg(d.aviso||'Confira seu e-mail.'); btnPronto(b,'Código enviado'); $('#conta-codigo').focus();
     }catch(e){ msg(e.message); btnErro(b); } });
   $('#conta-redefinir').addEventListener('click',async()=>{ const b=$('#conta-redefinir'); msg('Um momento…'); btnCarregando(b,'Criando senha…');
@@ -608,7 +613,7 @@ function renderHome() {
       var c=contaLer(), headers={'Content-Type':'application/json'};
       if(c&&c.token) headers.Authorization='Bearer '+c.token;
       var r=await fetch(SALRO_AUTH+'/suporte',{method:'POST',headers:headers,
-        body:JSON.stringify({email:($('#suporte-email').value||'').trim(),produto:$('#suporte-produto').value,mensagem:texto})});
+        body:JSON.stringify({email:($('#suporte-email').value||'').trim(),produto:$('#suporte-produto').value,mensagem:texto,...antiBot()})});
       var d=await r.json().catch(function(){return{};});
       if(!r.ok) throw new Error(d.erro||'Não foi possível enviar agora.');
       $('#suporte-texto').value=''; m.textContent='✓ '+(d.aviso||'Recebido!'); m.className='msg ok'; btnPronto(supSend,'Enviado');
@@ -1066,7 +1071,7 @@ function renderDiagResult() {
     (r.cat === 'wh' ? '<p style="margin:14px 0 0">A taxa do visto Working Holiday é <strong>isenta</strong>, segundo a fonte oficial consultada em 23/12/2026. Passagem, seguro e reserva inicial são por sua conta.</p>' : '') +
     '<p class="diag-small" style="margin:12px 0 0">Os custos desta base ainda não foram fechados com fonte e data, por isso mostramos “a conferir” — sem inventar número. R$ e ¥ sempre separados, nunca somados sem câmbio declarado.</p>' +
     '<h2 class="diag-sec">Confira na fonte oficial</h2>' +
-    '<a class="diag-official" href="' + esc(r.link[1]) + '" target="_blank" rel="noopener">' + esc(r.link[0]) + ' ↗</a>' +
+    '<a class="diag-official" href="' + esc(urlSegura(r.link[1])) + '" target="_blank" rel="noopener noreferrer">' + esc(r.link[0]) + ' ↗</a>' +
     '<div class="diag-warn"><strong>Não é promessa de visto.</strong> Quem decide é o governo japonês. Antes de protocolar, confira a lista atual no consulado da sua região ou na Agência de Imigração (ISA). Regra muda: fontes consultadas em <strong>23/12/2026</strong>.</div>';
   if (cl) {
     h += '<button type="button" class="diag-checklist-btn" data-diag-checklist="' + cl.id + '">' + esc(cl.label) + ' →</button>' +
@@ -1121,7 +1126,7 @@ function openChecklist(id) {
   if (intro) {
     intro.innerHTML = (cl.intro ? '<p class="etapa1-intro">' + esc(cl.intro) + '</p>' : '') +
       (cl.warning ? '<p class="etapa1-warning">' + ico('warning','inline') + ' ' + esc(cl.warning) + '</p>' : '') +
-      (cl.sourceUrl ? '<p class="etapa1-source"><a href="' + esc(cl.sourceUrl) + '" target="_blank" rel="noopener">' + esc(cl.sourceLabel || 'Fonte oficial') + ' ↗</a></p>' : '');
+      (cl.sourceUrl ? '<p class="etapa1-source"><a href="' + esc(urlSegura(cl.sourceUrl)) + '" target="_blank" rel="noopener noreferrer">' + esc(cl.sourceLabel || 'Fonte oficial') + ' ↗</a></p>' : '');
   }
   const wrap = $('#checklist-items');
   wrap.innerHTML = cl.items.map((it) => {
@@ -1673,3 +1678,5 @@ function initEvents() {
     viewStack=[]; showView(TAB_VIEWS[j],false);
   },{passive:true});
 })();
+
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
