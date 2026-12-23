@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.17.0'; // link mágico: botão no e-mail entra logado // segurança 2: CSP, anti-bot invisível, sessão rotativa, URL segura // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.17.1'; // link mágico: botão no e-mail entra logado // segurança 2: CSP, anti-bot invisível, sessão rotativa, URL segura // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -101,7 +101,7 @@ function initConta(){
   const email=()=>($('#conta-email').value||'').trim().toLowerCase();
   const senha=()=>$('#conta-senha').value||'';
   btn.addEventListener('click',()=>{ contaUI(); box.hidden=!box.hidden; btn.setAttribute('aria-expanded',String(!box.hidden));
-    btn.classList.toggle('selected',!box.hidden); if(!box.hidden)$('#conta-email').focus(); });
+    btn.classList.toggle('selected',!box.hidden); if(!box.hidden)$('#conta-email-link').focus(); });
   async function entrar(rota,okMsg,btn){ msg('Um momento…'); btnCarregando(btn,rota.includes('criar')?'Criando conta…':'Entrando…');
     try{ const d=await contaApi(rota,'POST',{email:email(),senha:senha(),...antiBot()});
       contaGuardar({token:d.token,email:d.email}); msg(okMsg); btnPronto(btn,rota.includes('criar')?'Conta criada':'Você entrou'); contaSyncBaixar(); contaProdutos();
@@ -122,10 +122,15 @@ function initConta(){
     try{ await contaApi('/conta/sair','POST',{}); }catch(e){}
     contaGuardar(null); user.unlocked=false; try{localStorage.removeItem('sm-conteudo-pago');}catch(e){} saveUser(false); msg('Você saiu. Seu progresso continua neste celular.'); setTimeout(()=>location.reload(),600); });
   const btnLink=$('#conta-link-magico');
-  if(btnLink) btnLink.addEventListener('click',async()=>{ msg('Um momento…'); btnCarregando(btnLink,'Enviando link…');
-    try{ const d=await contaApi('/conta/link-magico/pedir','POST',{email:email(),...antiBot()});
-      msg(d.aviso||'Confira seu e-mail e toque no botão para entrar.'); btnPronto(btnLink,'Link enviado');
-    }catch(e){ msg(e.message); btnErro(btnLink); } });
+  if(btnLink) btnLink.addEventListener('click',async()=>{
+    const campo=$('#conta-email-link'), mLink=$('#conta-link-msg');
+    const emailLink=(campo.value||'').trim().toLowerCase();
+    const msgLink=t=>{ if(mLink)mLink.textContent=t; };
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailLink)){ msgLink('Digite seu e-mail da compra aqui em cima, depois toque no botão.'); campo.focus(); tremer(campo); return; }
+    msgLink('Um momento…'); btnCarregando(btnLink,'Enviando link…');
+    try{ const d=await contaApi('/conta/link-magico/pedir','POST',{email:emailLink,...antiBot()});
+      msgLink(d.aviso||'Pronto! Abra seu e-mail e toque no botão vermelho para entrar.'); btnPronto(btnLink,'Link enviado');
+    }catch(e){ msgLink(e.message); btnErro(btnLink); } });
   contaUI();
   /* Link mágico do e-mail (#acesso=TOKEN): entra logado sem digitar.
      Token sai da barra de endereço na hora; uso único no servidor. */
