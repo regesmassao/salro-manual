@@ -116,21 +116,26 @@
       <p class="msg" id="etapa1-lembrete-msg" role="status"></p>
     </div>
     <div class="card conta-card">
-      <p class="card-label">Sua conta (opcional)</p>
+      <div class="conta-foto" role="img" aria-label="Templo em Asakusa, Tóquio, ao entardecer, com a Tokyo Skytree ao fundo"></div>
+      <div class="conta-corpo">
+      <h2 class="conta-titulo">Sua conta Salro</h2>
+      <p class="conta-sub">Progresso guardado na nuvem.</p>
+      <p class="conta-ultimo" id="conta-ultimo" hidden>✓ Último acesso: e-mail</p>
       <p class="conta-help" id="conta-status">Sem conta, o Manual funciona normal neste celular. Com conta grátis, seu progresso fica guardado e volta se você trocar de celular.</p>
-      <button type="button" class="btn primary block" id="conta-btn" aria-expanded="false">👤 Entrar ou criar conta grátis</button>
+      <button type="button" class="btn primary block conta-abrir" id="conta-btn" aria-expanded="false">👤 Entrar ou criar conta grátis</button>
       <div id="conta-box" hidden>
-        <label class="field"><span>Seu e-mail</span>
+        <label class="field"><span>Seu e-mail da compra</span>
           <input type="email" id="conta-email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com">
         </label>
-        <label class="field"><span>Sua senha (pelo menos 8 letras ou números)</span>
+        <label class="field"><span>Sua senha</span><small class="conta-senha-dica">Pelo menos 8 letras ou números.</small>
           <input type="password" id="conta-senha" autocomplete="current-password" placeholder="••••••••">
         </label>
-        <div class="btn-row">
-          <button type="button" class="btn primary" id="conta-entrar">Entrar</button>
-          <button type="button" class="btn ghost" id="conta-criar">Criar conta</button>
+        <button type="button" class="btn conta-entrar" id="conta-entrar">Entrar</button>
+        <div class="conta-links">
+          <button type="button" class="conta-link" id="conta-criar">Criar conta grátis</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="conta-link" id="conta-esqueci">Esqueci minha senha</button>
         </div>
-        <button type="button" class="btn ghost block" id="conta-esqueci">Esqueci minha senha</button>
         <div id="conta-reset" hidden>
           <p class="conta-help">Mandamos um código de 6 números para o seu e-mail. Ele vale por 30 minutos.</p>
           <label class="field"><span>Código do e-mail</span>
@@ -143,6 +148,8 @@
         </div>
         <button type="button" class="btn ghost block" id="conta-sair" hidden>Sair da conta neste celular</button>
         <p class="msg" id="conta-msg" role="status"></p>
+      </div>
+      <p class="conta-termos"><button type="button" class="conta-termos-btn" data-goto="terms">Termos</button> · <button type="button" class="conta-termos-btn" data-goto="terms">Privacidade</button></p>
       </div>
     </div>
     <div class="card o-que-faltou-card">

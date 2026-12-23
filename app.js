@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.8.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.9.0'; // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
 const LS_CONN = 'sm-conn';
@@ -32,8 +32,9 @@ async function salroFeedback(texto){
    (checklist/leitura), nunca código de compra. */
 const SALRO_AUTH = 'https://salro-auth.salro.workers.dev';
 const LS_CONTA = 'sm-conta';
+const LS_ULTIMO_ACESSO = 'sm-ultimo-acesso'; // só o método (e-mail), nunca a senha
 function contaLer(){ try{ return JSON.parse(localStorage.getItem(LS_CONTA)||'null'); }catch(e){ return null; } }
-function contaGuardar(c){ try{ c?localStorage.setItem(LS_CONTA,JSON.stringify(c)):localStorage.removeItem(LS_CONTA); }catch(e){} contaUI(); }
+function contaGuardar(c){ try{ if(c){ localStorage.setItem(LS_CONTA,JSON.stringify(c)); localStorage.setItem(LS_ULTIMO_ACESSO,'email'); } else localStorage.removeItem(LS_CONTA); }catch(e){} contaUI(); }
 async function contaApi(rota, metodo, corpo){
   const c=contaLer();
   const r=await fetch(SALRO_AUTH+rota,{method:metodo,headers:{'Content-Type':'application/json',
@@ -55,8 +56,10 @@ async function contaSyncBaixar(){
   }catch(e){}
 }
 function contaUI(){
-  const c=contaLer(), st=$('#conta-status'), btn=$('#conta-btn'), sair=$('#conta-sair');
+  const c=contaLer(), st=$('#conta-status'), btn=$('#conta-btn'), sair=$('#conta-sair'), ultimo=$('#conta-ultimo');
   if(!st) return;
+  let ultimoAcesso=''; try{ ultimoAcesso=localStorage.getItem(LS_ULTIMO_ACESSO)||''; }catch(e){}
+  if(ultimo) ultimo.hidden=!(ultimoAcesso==='email'||(c&&c.email));
   if(c&&c.email){ st.textContent='Você está na conta '+c.email+'. Seu progresso é guardado automaticamente.';
     btn.textContent='👤 Minha conta'; if(sair)sair.hidden=false; }
   else { st.textContent='Sem conta, o Manual funciona normal neste celular. Com conta grátis, seu progresso fica guardado e volta se você trocar de celular.';
@@ -67,7 +70,7 @@ function initConta(){
   const msg=t=>{ const m=$('#conta-msg'); if(m)m.textContent=t; };
   const email=()=>($('#conta-email').value||'').trim().toLowerCase();
   const senha=()=>$('#conta-senha').value||'';
-  btn.addEventListener('click',()=>{ box.hidden=!box.hidden; btn.setAttribute('aria-expanded',String(!box.hidden));
+  btn.addEventListener('click',()=>{ contaUI(); box.hidden=!box.hidden; btn.setAttribute('aria-expanded',String(!box.hidden));
     btn.classList.toggle('selected',!box.hidden); if(!box.hidden)$('#conta-email').focus(); });
   async function entrar(rota,okMsg){ msg('Um momento…');
     try{ const d=await contaApi(rota,'POST',{email:email(),senha:senha()});
@@ -194,6 +197,8 @@ const TERMS_HTML = [
   '<p>Todo o conteúdo deste app — textos, checklists, glossário e a organização do material — é protegido por direitos autorais. Você pode ler e usar para a sua própria jornada, quantas vezes quiser. Não é permitido copiar, reproduzir, revender ou redistribuir o conteúdo, no todo ou em parte, por qualquer meio.</p>',
   '<h3>Fale com a gente</h3>',
   '<p>Dúvida, problema ou sugestão: fale pelo canal de atendimento da plataforma onde você comprou, ou pelo Instagram <strong>@regesmassao</strong>.</p>',
+  '<h3>Privacidade</h3>',
+  '<p>Sem conta, seu progresso fica só neste celular. Com conta, guardamos seu e-mail e seu progresso para ele voltar em outro celular. A contagem de uso do Manual é anônima: só o evento, o caminho e a versão, sem seu nome.</p>',
   '<p>Ao usar este app, você concorda com estes termos.</p>',
   '<p><em>Última atualização: 4 de dezembro de 2026.</em></p>'
 ].join('');
