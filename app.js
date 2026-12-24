@@ -4,7 +4,7 @@
    Dados do usuário: aparelho + ponte Salro (Apps Script/Drive), padrão da casa. */
 'use strict';
 
-const APP_VERSION = '1.17.1'; // link mágico: botão no e-mail entra logado // segurança 2: CSP, anti-bot invisível, sessão rotativa, URL segura // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
+const APP_VERSION = '1.17.2'; // link mágico: botão no e-mail entra logado // segurança 2: CSP, anti-bot invisível, sessão rotativa, URL segura // segurança: conteúdo pago só servidor p/ comprador // suporte na janelinha + backup automático Neon // contador anônimo Cloudflare + "o que faltou?"; diagnóstico/Etapa 1 da v1.5.0, isotipo/ícone preservados
 function ico(name, cls){ return '<svg class="salro-ico '+(cls||'')+'" aria-hidden="true" focusable="false"><use href="#ico-'+name+'"></use></svg>'; }
 const UNLOCK_HASH = 'db42c08'; // hash simples do código pessoal (piloto consciente — spec §4.2)
 const LS_USER = 'sm-user';
@@ -19,7 +19,7 @@ const SALRO_CONTADOR = 'https://salro-contador.salro.workers.dev';
 const CONTADOR_CAMINHOS = {'etapa1-nisei':'nisei','etapa1-sansei':'sansei','etapa1-yonsei':'yonsei','etapa1-working-holiday':'working-holiday','wh':'working-holiday','sem':'sem-caminho'};
 function salroEvento(evento, caminho){
   try{ fetch(SALRO_CONTADOR+'/evento',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({evento:evento,caminho:CONTADOR_CAMINHOS[caminho]||caminho||'',versao:APP_VERSION}),keepalive:true}).catch(function(){}); }catch(e){}
+    body:JSON.stringify({evento:evento,caminho:CONTADOR_CAMINHOS[caminho]||caminho||'',versao:APP_VERSION}),keepalive:true}).catch(function(){/* rede/resposta falhou: segue com o que já está na tela */}); }catch(e){/* erro opcional ignorado de propósito: o fluxo principal segue */}
 }
 async function salroFeedback(texto){
   const r=await fetch(SALRO_CONTADOR+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -50,7 +50,7 @@ function tremer(el){ if(!el)return; el.classList.remove('treme'); void el.offset
   setTimeout(()=>el.classList.remove('treme'),360); }
 async function copiarTexto(texto,btn){
   let ok=false;
-  try{ await navigator.clipboard.writeText(texto); ok=true; }catch(e){}
+  try{ await navigator.clipboard.writeText(texto); ok=true; }catch(e){/* copiar/compartilhar sem permissão: a pessoa faz na mão */}
   if(!ok){ /* iPhone/PWA: clipboard pode recusar; caminho antigo síncrono */
     try{ const ta=document.createElement('textarea'); ta.value=texto; ta.setAttribute('readonly','');
       ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
@@ -63,7 +63,7 @@ function antiBot(){ const a=document.querySelector('[data-armadilha]'); return {
 function urlSegura(u){ try{ const x=new URL(String(u||'')); const ok=['www.moj.go.jp','www.br.emb-japan.go.jp','regesmassao.github.io','salro.com.br','www.salro.com.br'];
   return x.protocol==='https:'&&ok.includes(x.hostname)?x.href:'#'; }catch(e){ return '#'; } }
 function contaLer(){ try{ return JSON.parse(localStorage.getItem(LS_CONTA)||'null'); }catch(e){ return null; } }
-function contaGuardar(c){ try{ if(c){ localStorage.setItem(LS_CONTA,JSON.stringify(c)); localStorage.setItem(LS_ULTIMO_ACESSO,'email'); } else localStorage.removeItem(LS_CONTA); }catch(e){} contaUI(); }
+function contaGuardar(c){ try{ if(c){ localStorage.setItem(LS_CONTA,JSON.stringify(c)); localStorage.setItem(LS_ULTIMO_ACESSO,'email'); } else localStorage.removeItem(LS_CONTA); }catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */} contaUI(); }
 async function contaApi(rota, metodo, corpo){
   const c=contaLer();
   const r=await fetch(SALRO_AUTH+rota,{method:metodo,headers:{'Content-Type':'application/json',
@@ -76,19 +76,19 @@ async function contaApi(rota, metodo, corpo){
 let contaSyncTimer=null;
 function contaSyncAgendar(){ if(!contaLer())return; clearTimeout(contaSyncTimer);
   contaSyncTimer=setTimeout(()=>{ const p={...user}; delete p.unlocked;
-    contaApi('/sync/manual','PUT',{progresso:p}).catch(()=>{}); },3000); }
+    contaApi('/sync/manual','PUT',{progresso:p}).catch(()=>{/* erro opcional ignorado de propósito: o fluxo principal segue */}); },3000); }
 async function contaSyncBaixar(){
   try{ const d=await contaApi('/sync/manual','GET');
     if(d.progresso && (d.progresso.updatedAt||0)>(user.updatedAt||0)){
       const desbloqueado=user.unlocked; user=Object.assign(defaultUser(),d.progresso);
       user.unlocked=desbloqueado; saveUser(false); applyUserToUI(); renderHome();
     } else contaSyncAgendar();
-  }catch(e){}
+  }catch(e){/* erro opcional ignorado de propósito: o fluxo principal segue */}
 }
 function contaUI(){
   const c=contaLer(), st=$('#conta-status'), btn=$('#conta-btn'), sair=$('#conta-sair'), ultimo=$('#conta-ultimo');
   if(!st) return;
-  let ultimoAcesso=''; try{ ultimoAcesso=localStorage.getItem(LS_ULTIMO_ACESSO)||''; }catch(e){}
+  let ultimoAcesso=''; try{ ultimoAcesso=localStorage.getItem(LS_ULTIMO_ACESSO)||''; }catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
   if(ultimo) ultimo.hidden=!(ultimoAcesso==='email'||(c&&c.email));
   if(c&&c.email){ st.textContent='Você está na conta '+c.email+'. Seu progresso é guardado automaticamente.';
     btn.innerHTML=ico('account','inline')+' Minha conta'; if(sair)sair.hidden=false; }
@@ -119,8 +119,8 @@ function initConta(){
       msg('Senha nova criada e você já entrou.'); btnPronto(b,'Senha criada'); contaSyncBaixar();
     }catch(e){ msg(e.message); btnErro(b); tremer($('#conta-codigo')); } });
   $('#conta-sair').addEventListener('click',async()=>{
-    try{ await contaApi('/conta/sair','POST',{}); }catch(e){}
-    contaGuardar(null); user.unlocked=false; try{localStorage.removeItem('sm-conteudo-pago');}catch(e){} saveUser(false); msg('Você saiu. Seu progresso continua neste celular.'); setTimeout(()=>location.reload(),600); });
+    try{ await contaApi('/conta/sair','POST',{}); }catch(e){/* erro opcional ignorado de propósito: o fluxo principal segue */}
+    contaGuardar(null); user.unlocked=false; try{localStorage.removeItem('sm-conteudo-pago');}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */} saveUser(false); msg('Você saiu. Seu progresso continua neste celular.'); setTimeout(()=>location.reload(),600); });
   const btnLink=$('#conta-link-magico');
   if(btnLink) btnLink.addEventListener('click',async()=>{
     const campo=$('#conta-email-link'), mLink=$('#conta-link-msg');
@@ -136,7 +136,7 @@ function initConta(){
      Token sai da barra de endereço na hora; uso único no servidor. */
   const mAcesso=(location.hash||'').match(/acesso=([A-Za-z0-9_-]{20,128})/);
   if(mAcesso){
-    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){/* navegação opcional falhou: a tela atual continua válida */}
     msg('Entrando pela sua compra…');
     contaApi('/conta/link-magico','POST',{token:mAcesso[1]})
       .then(d=>{ contaGuardar({token:d.token,email:d.email});
@@ -153,18 +153,18 @@ function aplicarConteudoPago(p){ if(!p||!book) return;
   if(p.folha) book.folha=p.folha; searchIndex=null; }
 async function contaConteudoPago(){
   try{ const d=await contaApi('/conteudo/manual','GET');
-    try{ localStorage.setItem('sm-conteudo-pago',JSON.stringify(d.conteudo)); }catch(e){}
+    try{ localStorage.setItem('sm-conteudo-pago',JSON.stringify(d.conteudo)); }catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
     aplicarConteudoPago(d.conteudo); renderHome();
-  }catch(e){} }
+  }catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */} }
 async function contaProdutos(){
   try{ const d=await contaApi('/conta/eu','GET');
     const liberado=(d.liberados||[]).includes('manual');
     if(liberado) contaConteudoPago();
-    else { try{ localStorage.removeItem('sm-conteudo-pago'); }catch(e){} }
+    else { try{ localStorage.removeItem('sm-conteudo-pago'); }catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */} }
     if(liberado!==!!user.unlocked){ user.unlocked=liberado; saveUser(false); applyUserToUI(); renderHome(); }
     const st=$('#conta-status');
     if(st&&liberado) st.textContent='Você está na conta '+d.email+'. Manual completo liberado pela sua compra — sem código.';
-  }catch(e){}
+  }catch(e){/* erro opcional ignorado de propósito: o fluxo principal segue */}
 }
 
 const MOMENTS = [
@@ -288,21 +288,21 @@ function loadUser() {
   try {
     const raw = localStorage.getItem(LS_USER);
     if (raw) { const u = Object.assign(defaultUser(), JSON.parse(raw)); return u; }
-  } catch (e) {}
+  } catch (e) {/* dado guardado inválido: segue com o padrão seguro */}
   return defaultUser();
 }
 function saveUser(touch) {
   if (touch !== false) user.updatedAt = Date.now();
-  try { localStorage.setItem(LS_USER, JSON.stringify(user)); } catch (e) {}
+  try { localStorage.setItem(LS_USER, JSON.stringify(user)); } catch (e) {/* dado guardado inválido: segue com o padrão seguro */}
 }
 function loadConn() {
   try {
     const raw = localStorage.getItem(LS_CONN);
     if (raw) { const c = JSON.parse(raw); if (c && c.url) return { url: c.url, key: c.key || '' }; }
-  } catch (e) {}
+  } catch (e) {/* dado guardado inválido: segue com o padrão seguro */}
   return { url: '', key: '' };
 }
-function saveConn() { try { localStorage.setItem(LS_CONN, JSON.stringify(conn)); } catch (e) {} }
+function saveConn() { try { localStorage.setItem(LS_CONN, JSON.stringify(conn)); } catch (e) {/* dado guardado inválido: segue com o padrão seguro */} }
 function connReady() { return !!(conn.url && conn.key); }
 
 /* ================= Utilidades ================= */
@@ -350,7 +350,7 @@ function footerText() {
 /* ================= Mudanças + sync ================= */
 function changed() {
   saveUser(true);
-  try { localStorage.setItem(LS_DIRTY, '1'); } catch (e) {}
+  try { localStorage.setItem(LS_DIRTY, '1'); } catch (e) {/* armazenamento do aparelho indisponível: segue sem travar a tela */}
   schedulePush();
   contaSyncAgendar();
   updateConnStatus();
@@ -359,7 +359,7 @@ function isDirty() { try { return localStorage.getItem(LS_DIRTY) === '1'; } catc
 /* Aviso de Termos de Uso: aparece na tela inicial só até a pessoa tocar em
    "Entendi" neste aparelho. "Ler os Termos" NÃO marca como visto. */
 function termsAcked() { try { return localStorage.getItem(LS_TERMS) === '1'; } catch (e) { return true; } }
-function ackTerms() { try { localStorage.setItem(LS_TERMS, '1'); } catch (e) {} updateTermsNotice(); }
+function ackTerms() { try { localStorage.setItem(LS_TERMS, '1'); } catch (e) {/* armazenamento do aparelho indisponível: segue sem travar a tela */} updateTermsNotice(); }
 function updateTermsNotice() { const el = $('#terms-notice'); if (el) el.hidden = termsAcked(); }
 function schedulePush() {
   if (!connReady()) return;
@@ -416,7 +416,7 @@ async function bridgeWrite(payload) {
 function markSynced() {
   syncState.lastSyncAt = Date.now();
   syncState.failed = false;
-  try { localStorage.setItem(LS_LAST_SYNC, String(syncState.lastSyncAt)); } catch (e) {}
+  try { localStorage.setItem(LS_LAST_SYNC, String(syncState.lastSyncAt)); } catch (e) {/* armazenamento do aparelho indisponível: segue sem travar a tela */}
 }
 async function syncPush() {
   if (!connReady()) return;
@@ -440,7 +440,7 @@ async function syncPush() {
     }
     markSynced();
     if ((user.updatedAt || 0) === sentAt) {
-      try { localStorage.removeItem(LS_DIRTY); } catch (e) {}
+      try { localStorage.removeItem(LS_DIRTY); } catch (e) {/* armazenamento do aparelho indisponível: segue sem travar a tela */}
     } else {
       again = true; // mudou durante o envio: continua pendente e reenvia
     }
@@ -477,7 +477,7 @@ async function syncPull(force) {
   } catch (e) { syncState.failed = true; syncState.lastPullAt = 0; }
   syncState.busy = false;
   updateConnStatus();
-  if (seedCloud) { try { localStorage.setItem(LS_DIRTY, '1'); } catch (e) {} syncPush(); }
+  if (seedCloud) { try { localStorage.setItem(LS_DIRTY, '1'); } catch (e) {/* armazenamento do aparelho indisponível: segue sem travar a tela */} syncPush(); }
 }
 function updateConnStatus() {
   const el = $('#conn-status');
@@ -601,9 +601,9 @@ function initEtapa1Progresso(){
     else toast('Escolha seu caminho na Etapa 1 primeiro.'); });
   if(lem) lem.addEventListener('click',async()=>{ lem.classList.add('selected');
     const amanha=new Date(); amanha.setDate(amanha.getDate()+1); amanha.setHours(9,0,0,0);
-    try{ localStorage.setItem('sm-lembrete-etapa1',String(amanha.getTime())); }catch(e){}
+    try{ localStorage.setItem('sm-lembrete-etapa1',String(amanha.getTime())); }catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
     if('Notification' in window && Notification.permission==='default'){
-      try{ await Notification.requestPermission(); }catch(e){} }
+      try{ await Notification.requestPermission(); }catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */} }
     const msg=$('#etapa1-lembrete-msg');
     if(msg) msg.textContent='Lembrete marcado para amanhã às 9h. Ao abrir o Manual, ele aparece aqui.';
     btnPronto(lem,'Lembrete marcado'); toast('Lembrete marcado para amanhã às 9h.'); });
@@ -1516,7 +1516,7 @@ async function loadContent() {
   if (!res.ok) throw new Error('conteudo');
   book = await res.json();
   try{ const cache=JSON.parse(localStorage.getItem('sm-conteudo-pago')||'null');
-    if(cache && user && user.unlocked) aplicarConteudoPago(cache); }catch(e){}
+    if(cache && user && user.unlocked) aplicarConteudoPago(cache); }catch(e){/* dado guardado inválido: segue com o padrão seguro */}
   try {
     const pres = await fetch('content/problemas.json');
     if (pres.ok) { const pj = await pres.json(); problemas = pj.problemas || []; }
@@ -1702,4 +1702,4 @@ function initEvents() {
   },{passive:true});
 })();
 
-if ('serviceWorker' in navigator) window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{/* sem service worker: o app segue online do mesmo jeito */});});

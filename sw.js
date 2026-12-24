@@ -4,7 +4,7 @@
      NUNCA entram no cache — vão sempre à rede.
    - Troca de versão é atômica: um único nome de cache por versão; ao ativar,
      todos os caches antigos são apagados. */
-const CACHE = 'salro-manual-v1-17-1';
+const CACHE = 'salro-manual-v1-17-2';
 const SHELL = [
   './',
   './index.html',
@@ -22,7 +22,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
       .then((cache) => cache.addAll(SHELL)
-        .then(() => Promise.all(ICONS.map((u) => cache.add(u).catch(() => {})))))
+        .then(() => Promise.all(ICONS.map((u) => cache.add(u).catch(() => {/* rede/resposta falhou: segue com o que já está na tela */})))))
       .then(() => self.skipWaiting())
   );
 });
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
     fetch(req)
       .then((res) => {
         const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+        caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {/* rede/resposta falhou: segue com o que já está na tela */});
         return res;
       })
       .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
