@@ -13,3 +13,9 @@ Padrão da casa (o mesmo do salro-site):
 - Sem console.log em produção, sem catch vazio (comentar o porquê), sem TODO
   solto (vira issue). Segredo nunca no repo — fica no Cloudflare.
 - Rodar antes de publicar: node --test test/untangle-minimo.test.js
+
+## Publicação (Vite/React)
+
+- Fonte: `src/` (Vite + React + TypeScript). Build: `npm ci && npm test && npm run lint && npm run build` (artefato em `dist/`, `base: ./` para o subpath `/salro-manual/`).
+- Publicação: GitHub Actions (`.github/workflows/pages.yml`) no push para `main`, mantendo a URL atual do GitHub Pages. Rollback: reverter o commit na `main` (ou republicar o commit anterior) e aguardar o workflow.
+- Não commitar segredos nem `.env*`; conteúdo pago continua vindo do Worker após login, fora do artefato público.
