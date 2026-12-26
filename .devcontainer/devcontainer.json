@@ -1,0 +1,5 @@
+{
+  "name": "salro-manual",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "customizations": {"codespaces": {"repositories": {"regesmassao/salro-manual-ai-studio-teste": {"permissions": {"contents": "read"}}}}}
+}
