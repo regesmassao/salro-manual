@@ -26,7 +26,11 @@ const ChapterRow: React.FC<{
     <span
       className={cn(
         'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums',
-        free ? 'bg-[#E60012] text-white' : 'bg-[#DCE6F2] text-[#091835]'
+        free
+          ? pct === 100
+            ? 'bg-[#137333] text-white'
+            : 'bg-[#E60012] text-white'
+          : 'bg-[#DCE6F2] text-[#091835]'
       )}
     >
       {ch.n}
