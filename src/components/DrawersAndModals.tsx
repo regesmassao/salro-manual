@@ -136,7 +136,7 @@ export const AccountSheet: React.FC<{
       description={
         account
           ? `Conectado como ${account.email}.${unlocked ? ' Manual completo liberado.' : ' Progresso guardado na sua conta.'}`
-          : 'Acesso simples: comprou o Manual? Entre sem senha com o e-mail da compra.'
+          : 'Comprou o Manual? Use o mesmo e-mail da compra. No primeiro acesso, crie a conta e confirme o endereço; depois poderá entrar por link mágico.'
       }
     >
       <div className="space-y-6">
@@ -156,9 +156,9 @@ export const AccountSheet: React.FC<{
         )}
 
         <div className="space-y-3.5">
-          <h3 className="text-base font-bold text-[#091835]">1. Entrar sem senha (acesso simples)</h3>
+          <h3 className="text-base font-bold text-[#091835]">1. Entrar por link (para contas já confirmadas)</h3>
           <p className="text-sm text-[#2D3C57] leading-relaxed">
-            Digite o e-mail da compra e toque no botão. Mandamos um link para esse e-mail: <strong className="text-[#091835]">um toque abre</strong> e você já entra.
+            Já criou e confirmou sua conta? Digite o e-mail usado na compra para receber um link de entrada. É a primeira vez? Vá a “Criar conta grátis” abaixo e confirme o endereço; depois poderá pedir o link por aqui.
           </p>
           <div>
             <label htmlFor="conta-email-link" className="block text-sm font-semibold text-[#2D3C57] mb-1.5">
@@ -189,9 +189,9 @@ export const AccountSheet: React.FC<{
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-[#091835]">2. Entrar com senha</h3>
+          <h3 className="text-sm font-bold text-[#091835]">2. Criar conta ou entrar com senha</h3>
           <p className="text-sm text-[#2D3C57] leading-relaxed">
-            Já criou uma senha antes? Entre com e-mail e senha. Para uma conta nova, toque em “Criar conta grátis”; enviaremos um link de confirmação para o seu e-mail.
+            Primeiro acesso? Use o mesmo e-mail da compra, toque em “Criar conta grátis” e confirme o endereço pelo link enviado. Se já tem senha, informe-a aqui para entrar.
           </p>
           {/* honeypot anti-bot */}
           <input
