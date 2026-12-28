@@ -59,7 +59,7 @@ export const DiagnosticoView: React.FC<DiagnosticoViewProps> = ({
     const r = diagComputeResult(answers);
     const cl = DIAG_CHECKLIST[r.cat] || null;
     return (
-      <div className="mx-auto max-w-3xl space-y-6 animate-salro-enter">
+      <div className="mx-auto max-w-3xl space-y-6 pb-32 md:pb-6 animate-salro-enter">
         <p className="text-sm font-semibold text-[#2D3C57]">
           Etapa 1 <span aria-hidden="true">·</span> Descubra seu caminho <span aria-hidden="true">·</span> Grátis
         </p>
