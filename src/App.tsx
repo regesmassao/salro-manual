@@ -391,6 +391,16 @@ export default function App() {
           } catch {
             /* falha ao baixar conteúdo completo agora: mantém cache se existir */
           }
+        } else {
+          if (userRef.current.unlocked) {
+            commitUser((u) => ({ ...u, unlocked: false }), { touch: true, sync: false });
+          }
+          setPaidPatch(null);
+          try {
+            localStorage.removeItem(LS_CONTEUDO_PAGO);
+          } catch {
+            /* armazenamento indisponível; a sessão continua sem conteúdo pago em memória */
+          }
         }
       } catch {
         /* token expirado ou offline */
@@ -1117,6 +1127,9 @@ export default function App() {
           void pullAccountSync().then(() => hydrateAccountAndContent(true));
         }}
         onLoggedOut={() => {
+          void contaApi('/conta/sair', 'POST').catch(() => {
+            /* logout local continua disponível mesmo offline ou com sessão expirada */
+          });
           saveAccount(null);
           setAccount(null);
           accountRef.current = null;
