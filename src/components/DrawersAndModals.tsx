@@ -58,11 +58,25 @@ export const AccountSheet: React.FC<{
     setBusy(true);
     setMsg('Um momento…');
     try {
-      const d = await contaApi(route, 'POST', {
+      const body = {
         email: email.trim().toLowerCase(),
-        senha,
+        ...(route === '/conta/entrar' ? { senha } : {}),
         ...antiBot(armadilha),
-      });
+      };
+      const d = await contaApi(route, 'POST', body);
+      if (route === '/conta/criar' && d.confirmarEmail === true) {
+        setSenha('');
+        setMsg(
+          String(
+            d.aviso ||
+              'Confira seu e-mail e toque no link de confirmação para ativar a conta. Você ainda não entrou.'
+          )
+        );
+        return;
+      }
+      if (typeof d.token !== 'string' || typeof d.email !== 'string') {
+        throw new Error('Não foi possível confirmar a sessão. Tente entrar novamente.');
+      }
       const session = { token: String(d.token), email: String(d.email) };
       setMsg(okText);
       onLoggedIn(session, okText);
@@ -99,6 +113,9 @@ export const AccountSheet: React.FC<{
         codigo: codigo.trim(),
         senha: senhaNova,
       });
+      if (typeof d.token !== 'string' || typeof d.email !== 'string') {
+        throw new Error('Senha alterada, mas não foi possível iniciar a sessão. Entre novamente.');
+      }
       setResetOpen(false);
       onLoggedIn(
         { token: String(d.token), email: String(d.email) },
@@ -174,7 +191,7 @@ export const AccountSheet: React.FC<{
         <div className="space-y-3">
           <h3 className="text-sm font-bold text-[#091835]">2. Entrar com senha</h3>
           <p className="text-sm text-[#2D3C57] leading-relaxed">
-            Já criou uma senha antes? Entre com e-mail e senha aqui.
+            Já criou uma senha antes? Entre com e-mail e senha. Para uma conta nova, toque em “Criar conta grátis”; enviaremos um link de confirmação para o seu e-mail.
           </p>
           {/* honeypot anti-bot */}
           <input

@@ -13,6 +13,14 @@ export const LS_LEMBRETE_ETAPA1 = 'sm-lembrete-etapa1';
 
 export const SALRO_CONTADOR = 'https://salro-contador.salro.workers.dev';
 export const SALRO_AUTH = 'https://salro-auth.salro.workers.dev';
+const ROTAS_AUTH_PUBLICAS = new Set([
+  '/conta/criar',
+  '/conta/entrar',
+  '/conta/link-magico/pedir',
+  '/conta/link-magico/confirmar',
+  '/senha/esqueci',
+  '/senha/redefinir',
+]);
 
 const CONTADOR_CAMINHOS: Record<string, string> = {
   'etapa1-nisei': 'nisei',
@@ -151,7 +159,9 @@ export async function contaApi(
 ): Promise<Record<string, unknown>> {
   const c = loadAccount();
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (c?.token) headers.Authorization = `Bearer ${c.token}`;
+  if (c?.token && !ROTAS_AUTH_PUBLICAS.has(rota)) {
+    headers.Authorization = `Bearer ${c.token}`;
+  }
   const r = await fetch(`${SALRO_AUTH}${rota}`, {
     method: metodo,
     headers,
