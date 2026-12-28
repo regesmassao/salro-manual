@@ -49,6 +49,7 @@ import {
   saveConn,
   saveUser,
 } from '@/lib/salro';
+import { chapterReadProgress, setChapterReadStatus } from '@/lib/reader-progress.mjs';
 import type {
   AccountSession,
   BookChapter,
@@ -694,22 +695,20 @@ export default function App() {
   // Cálculo de progresso
   const chapterProgress = React.useCallback(
     (ch: BookChapter): number => {
-      const secs = ch.sections.filter((s) => s.id);
-      if (!secs.length) return 0;
-      const done = secs.filter((s) => user.read[s.id]?.on).length;
-      return Math.round((done / secs.length) * 100);
+      return chapterReadProgress(
+        user.read,
+        ch.sections.map((section) => section.id),
+      ).percent;
     },
     [user.read]
   );
 
   const totalProgressPct = React.useMemo(() => {
     if (!book) return 0;
-    const freeSecs = book.chapters
+    const freeSectionIds = book.chapters
       .filter((ch) => isChapterFree(ch, user.unlocked))
-      .flatMap((ch) => ch.sections.filter((s) => s.id));
-    if (!freeSecs.length) return 0;
-    const done = freeSecs.filter((s) => user.read[s.id]?.on).length;
-    return Math.round((done / freeSecs.length) * 100);
+      .flatMap((ch) => ch.sections.map((section) => section.id));
+    return chapterReadProgress(user.read, freeSectionIds).percent;
   }, [book, user.unlocked, user.read]);
 
   const copyAppLink = React.useCallback(() => {
@@ -926,6 +925,16 @@ export default function App() {
               commitUser((u) => ({
                 ...u,
                 read: { ...u.read, [secId]: { on, ts: Date.now() } },
+              }))
+            }
+            onToggleChapterRead={(on) =>
+              commitUser((u) => ({
+                ...u,
+                read: setChapterReadStatus(
+                  u.read,
+                  activeChapter.sections.map((section) => section.id),
+                  on,
+                ),
               }))
             }
             onToggleFav={(id) =>

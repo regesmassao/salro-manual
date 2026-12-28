@@ -24,6 +24,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { BookChapter, FontSize, UserData, ViewName } from '@/types';
 import { readerFooterAction } from '@/lib/reader-navigation.mjs';
+import { chapterReadProgress } from '@/lib/reader-progress.mjs';
 
 interface ReaderViewProps {
   chapter: BookChapter;
@@ -34,6 +35,7 @@ interface ReaderViewProps {
   nextChapter: BookChapter | null;
   onBack: () => void;
   onToggleStep: (secId: string, on: boolean) => void;
+  onToggleChapterRead: (on: boolean) => void;
   onToggleFav: (id: string) => void;
   onOpenNextChapter: () => void;
   onNavigate: (view: ViewName) => void;
@@ -51,6 +53,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
   nextChapter,
   onBack,
   onToggleStep,
+  onToggleChapterRead,
   onToggleFav,
   onOpenNextChapter,
   onNavigate,
@@ -59,10 +62,10 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
   onOpenSupport,
 }) => {
   const [moreOpen, setMoreOpen] = React.useState(false);
-  const doneCount = chapter.sections.filter((s) => user.read[s.id]?.on).length;
-  const pct = chapter.sections.length
-    ? Math.round((doneCount / chapter.sections.length) * 100)
-    : 0;
+  const readProgress = chapterReadProgress(user.read, chapter.sections.map((section) => section.id));
+  const doneCount = readProgress.done;
+  const pct = readProgress.percent;
+  const chapterFullyRead = readProgress.total > 0 && doneCount === readProgress.total;
   const momentTag = momentTagForChapter(chapter.n);
   const chapterHeadingRef = React.useRef<HTMLHeadingElement>(null);
   const pendingSection = chapter.sections.find((s) => !user.read[s.id]?.on) || null;
@@ -167,11 +170,25 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
           {/* Sticky reading progress */}
           <div className="sticky top-[56px] md:top-[64px] z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-[#F7F9FC] border-b-2 border-[#D9E2F0] mb-6">
             <Progress value={pct} slim label="Progresso deste capítulo" />
-            <div className="mt-1.5 flex items-center justify-between text-sm font-semibold text-[#091835] tabular-nums">
-              <span>
-                {doneCount} de {chapter.sections.length} passos lidos
-              </span>
-              <span>{pct}%</span>
+            <div className="mt-2 flex flex-col gap-2 text-sm font-semibold text-[#091835] tabular-nums sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center justify-between gap-3">
+                <span>
+                  {doneCount} de {readProgress.total} passos lidos
+                </span>
+                <span>{pct}%</span>
+              </div>
+              {readProgress.total > 0 && (
+                <Button
+                  variant={chapterFullyRead ? 'secondary' : 'outline'}
+                  size="sm"
+                  onClick={() => onToggleChapterRead(!chapterFullyRead)}
+                  aria-pressed={chapterFullyRead}
+                  className="min-h-10 self-start"
+                >
+                  <CheckSquare className="h-4 w-4" />
+                  {chapterFullyRead ? 'Desmarcar capítulo' : 'Marcar capítulo como lido'}
+                </Button>
+              )}
             </div>
           </div>
 
