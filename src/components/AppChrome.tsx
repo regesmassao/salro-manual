@@ -177,19 +177,16 @@ export const AppFooter: React.FC<{ versionText: string; onOpenTerms?: () => void
       <p className="text-[15.5px] font-semibold tracking-tight text-white">
         Valorizando cada momento.
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-[#E2E8F5] tabular-nums">
-        <span>{versionText}</span>
+      <div className="flex w-full flex-col items-center gap-y-2 text-sm text-[#E2E8F5] tabular-nums lg:flex-row lg:flex-wrap lg:justify-center lg:gap-x-4 lg:gap-y-1">
+        <span className="max-w-full leading-relaxed">{versionText}</span>
         {onOpenTerms && (
-          <>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onOpenTerms}
-              className="underline-offset-4 hover:underline hover:text-white cursor-pointer"
-            >
-              Termos e privacidade
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={onOpenTerms}
+            className="whitespace-nowrap underline-offset-4 hover:underline hover:text-white cursor-pointer"
+          >
+            Termos e privacidade
+          </button>
         )}
       </div>
     </div>
