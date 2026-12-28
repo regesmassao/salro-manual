@@ -23,6 +23,7 @@ import {
 } from '@/data/manual';
 import { cn } from '@/lib/utils';
 import type { BookChapter, FontSize, UserData, ViewName } from '@/types';
+import { readerFooterAction } from '@/lib/reader-navigation.mjs';
 
 interface ReaderViewProps {
   chapter: BookChapter;
@@ -63,6 +64,12 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
     ? Math.round((doneCount / chapter.sections.length) * 100)
     : 0;
   const momentTag = momentTagForChapter(chapter.n);
+  const chapterHeadingRef = React.useRef<HTMLHeadingElement>(null);
+  const pendingSection = chapter.sections.find((s) => !user.read[s.id]?.on) || null;
+  const footerAction = readerFooterAction({
+    hasNextChapter: Boolean(nextChapter),
+    hasPendingSection: Boolean(pendingSection),
+  });
 
   const proseSizeClass: Record<FontSize, string> = {
     small: 'reader-prose-small',
@@ -78,16 +85,28 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
     }
   }, [highlightSecId, chapter.id]);
 
-  const handleNext = () => {
-    const pending = chapter.sections.find((s) => !user.read[s.id]?.on);
-    if (pending) {
-      const el = document.getElementById(`sec-${pending.id}`);
+  React.useEffect(() => {
+    if (highlightSecId) return;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    chapterHeadingRef.current?.scrollIntoView({ behavior, block: 'start' });
+  }, [chapter.id, highlightSecId]);
+
+  const handlePendingSection = () => {
+    if (pendingSection) {
+      const el = document.getElementById(`sec-${pendingSection.id}`);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        el.scrollIntoView({ behavior, block: 'start' });
       }
+    }
+  };
+
+  const handlePrimaryNavigation = () => {
+    if (footerAction.primary === 'next-chapter') {
+      onOpenNextChapter();
       return;
     }
-    onOpenNextChapter();
+    onNavigate('home');
   };
 
   return (
@@ -135,7 +154,12 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
             {momentTag && (
               <p className="text-sm font-semibold text-[#2D3C57] mb-1.5">{momentTag}</p>
             )}
-            <h1 className="text-[1.625rem] sm:text-[2rem] font-bold tracking-tight text-[#091835] leading-tight [text-wrap:balance]">
+            <h1
+              ref={chapterHeadingRef}
+              id="reader-chapter-start"
+              tabIndex={-1}
+              className="scroll-mt-24 text-[1.625rem] sm:text-[2rem] font-bold tracking-tight text-[#091835] leading-tight [text-wrap:balance]"
+            >
               Capítulo {chapter.n} — {chapter.title}
             </h1>
           </header>
@@ -311,14 +335,9 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
               </div>
             )}
 
-            <div className="pt-4">
-              <Button size="lg" onClick={handleNext} className="w-full sm:w-auto">
-                {doneCount < chapter.sections.length ? (
-                  <>
-                    <span>Próximo passo</span>
-                    <ArrowDown className="h-4 w-4" />
-                  </>
-                ) : nextChapter ? (
+            <div className="flex flex-col gap-2.5 pt-4 sm:flex-row sm:items-center">
+              <Button size="lg" onClick={handlePrimaryNavigation} className="w-full sm:w-auto">
+                {footerAction.primary === 'next-chapter' ? (
                   <>
                     <span>Próximo capítulo</span>
                     <ArrowRight className="h-4 w-4 text-[#C9A227]" />
@@ -330,6 +349,17 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
                   </>
                 )}
               </Button>
+              {footerAction.showPendingLink && (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={handlePendingSection}
+                  className="w-full sm:w-auto"
+                >
+                  <ArrowDown className="h-4 w-4" />
+                  Ir à próxima secção por ler
+                </Button>
+              )}
             </div>
           </div>
         </div>
