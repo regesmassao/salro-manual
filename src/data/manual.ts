@@ -136,7 +136,7 @@ export const TERMS_SECTIONS: { heading?: string; body: string }[] = [
 ];
 
 export const SEARCH_STOP = [
-  'de','da','do','das','dos','que','eu','meu','minha','uma','um','o','a','os','as','na','no','nas','nos','em','para','pra','com','como','e','ou','se','ao','aos','por','pelo','pela','nao','sei','quero','preciso',
+  'de','da','do','das','dos','que','eu','me','meu','minha','uma','um','o','a','os','as','na','no','nas','nos','em','para','pra','com','como','e','ou','se','ao','aos','por','pelo','pela','nao','sei','quero','preciso',
 ];
 
 export function norm(s?: string | null): string {
