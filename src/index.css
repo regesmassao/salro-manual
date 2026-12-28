@@ -233,3 +233,191 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: #0B1220;
+    --color-surface: #151E2E;
+    --color-hairline: #38465B;
+    --color-ink: #E5ECF7;
+    --color-ink-muted: #C0CBDA;
+    --color-track: #2A3548;
+    --color-success: #63D98B;
+    --color-danger: #FF8278;
+    --color-warn-bg: #342D18;
+    --color-warn-ink: #F0D27A;
+
+    --background: #0B1220;
+    --foreground: #E5ECF7;
+    --card: #151E2E;
+    --card-foreground: #E5ECF7;
+    --popover: #151E2E;
+    --popover-foreground: #E5ECF7;
+    --primary: #091835;
+    --primary-foreground: #FFFFFF;
+    --secondary: #263246;
+    --secondary-foreground: #E5ECF7;
+    --muted: #263246;
+    --muted-foreground: #C0CBDA;
+    --accent: #FF5B66;
+    --accent-foreground: #FFFFFF;
+    --destructive: #FF8278;
+    --destructive-foreground: #101722;
+    --border: #38465B;
+    --input: #46546A;
+    --ring: #FF5B66;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  [class~="bg-white"] {
+    background-color: var(--color-surface);
+  }
+
+  [class~="bg-[#F7F9FC]"],
+  [class~="bg-[#FCFDFE]"] {
+    background-color: var(--color-paper);
+  }
+
+  [class~="bg-[#EEF3FA]"],
+  [class~="bg-[#F1F5FB]"],
+  [class~="bg-[#F4F7FB]"],
+  [class~="bg-[#DCE6F2]"],
+  [class~="bg-[#E1EAF6]"] {
+    background-color: #202C40;
+  }
+
+  [class~="bg-[#FFF8E1]"],
+  [class~="bg-[#FFFBEB]"] {
+    background-color: #342D18;
+  }
+
+  [class~="bg-[#FEF2F2]"],
+  [class~="bg-[#FDF2F2]"] {
+    background-color: #371F25;
+  }
+
+  [class~="bg-[#E5F4EB]"] {
+    background-color: #173729;
+  }
+
+  [class~="hover:bg-[#EEF3FA]"]:hover,
+  [class~="hover:bg-[#F1F5FB]"]:hover,
+  [class~="hover:bg-[#F7F9FC]"]:hover,
+  [class~="hover:bg-[#FCFDFE]"]:hover,
+  [class~="hover:bg-[#E1EAF6]"]:hover {
+    background-color: #29364A;
+  }
+
+  [class~="text-[#091835]"],
+  [class~="hover:text-[#091835]"]:hover,
+  [class~="group-hover:text-[#091835]"]:hover {
+    color: #F2F5FA;
+  }
+
+  [class~="text-[#1B2A4A]"] {
+    color: #E5ECF7;
+  }
+
+  [class~="text-[#2D3C57]"] {
+    color: #C0CBDA;
+  }
+
+  [class~="text-[#4A5A78]"],
+  [class~="text-[#7E8CA6]"] {
+    color: #A8B5C8;
+  }
+
+  [class~="text-[#E60012]"],
+  [class~="hover:text-[#E60012]"]:hover,
+  [class~="group-hover:text-[#E60012]"]:hover {
+    color: #FF6670;
+  }
+
+  [class~="text-[#137333]"] {
+    color: #63D98B;
+  }
+
+  [class~="text-[#B42318]"],
+  [class~="text-[#7A271A]"] {
+    color: #FF9389;
+  }
+
+  [class~="text-[#6B5400]"],
+  [class~="text-[#8A6D00]"],
+  [class~="text-[#7A5B00]"] {
+    color: #F0D27A;
+  }
+
+  [class~="text-[#7E8CA6]"] {
+    color: #A8B5C8;
+  }
+
+  [class~="border-[#D9E2F0]"],
+  [class~="border-[#E6ECF5]"],
+  [class~="border-[#DCE6F2]"],
+  [class~="border-[#B9C8DF]"],
+  [class~="border-[#C5D2E6]"],
+  [class~="border-[#EEF2F7]"],
+  [class~="border-[#CFD9E8]"],
+  [class~="border-[#F0DFA0]"],
+  [class~="border-[#C9E2D2]"],
+  [class~="border-[#F1C4C0]"] {
+    border-color: #38465B;
+  }
+
+  [class~="border-[#091835]"],
+  [class~="border-[#091835]/35"],
+  [class~="border-[#091835]/40"] {
+    border-color: #52617A;
+  }
+
+  [class~="hover:border-[#091835]"]:hover,
+  [class~="hover:border-[#091835]/35"]:hover,
+  [class~="hover:border-[#091835]/40"]:hover {
+    border-color: #A8B5C8;
+  }
+
+  [class~="border-[#B42318]"],
+  [class~="border-[#B42318]/35"],
+  [class~="border-[#B42318]/40"],
+  [class~="border-[#B42318]/45"] {
+    border-color: #8D4745;
+  }
+
+  [class~="divide-[#EEF2F7]"] > :not(:last-child),
+  [class~="divide-[#E6ECF5]"] > :not(:last-child) {
+    border-color: #38465B;
+  }
+
+  .reader-prose {
+    color: #D7E0ED;
+  }
+
+  .reader-prose h4,
+  .reader-prose strong,
+  .reader-prose blockquote,
+  .reader-prose th {
+    color: #F2F5FA;
+  }
+
+  .reader-prose blockquote,
+  .reader-prose th {
+    background-color: #202C40;
+  }
+
+  .reader-prose blockquote,
+  .reader-prose th,
+  .reader-prose td {
+    border-color: #38465B;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #93A2B8;
+  }
+}

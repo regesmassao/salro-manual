@@ -916,6 +916,7 @@ export default function App() {
           <ReaderView
             chapter={activeChapter}
             user={user}
+            totalProgressPct={totalProgressPct}
             fromSearch={readerCtx.fromSearch}
             highlightSecId={readerCtx.secId}
             highlightQuery={readerCtx.query}

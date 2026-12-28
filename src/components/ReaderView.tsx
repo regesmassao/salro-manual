@@ -29,6 +29,7 @@ import { chapterReadProgress } from '@/lib/reader-progress.mjs';
 interface ReaderViewProps {
   chapter: BookChapter;
   user: UserData;
+  totalProgressPct: number;
   fromSearch?: boolean;
   highlightSecId?: string | null;
   highlightQuery?: string;
@@ -47,6 +48,7 @@ interface ReaderViewProps {
 export const ReaderView: React.FC<ReaderViewProps> = ({
   chapter,
   user,
+  totalProgressPct,
   fromSearch,
   highlightSecId,
   highlightQuery,
@@ -189,6 +191,13 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
                   {chapterFullyRead ? 'Desmarcar capítulo' : 'Marcar capítulo como lido'}
                 </Button>
               )}
+            </div>
+            <div className="mt-3">
+              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-[#2D3C57] tabular-nums">
+                <span>Progresso no livro</span>
+                <span>{totalProgressPct}%</span>
+              </div>
+              <Progress value={totalProgressPct} slim label="Progresso no livro" />
             </div>
           </div>
 
