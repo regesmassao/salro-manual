@@ -113,6 +113,8 @@ export default function App() {
   });
   const [problemas, setProblemas] = React.useState<ProblemaItem[]>([]);
   const [loadError, setLoadError] = React.useState<string>('');
+  const [paidContentError, setPaidContentError] = React.useState<string>('');
+  const [paidContentRetrying, setPaidContentRetrying] = React.useState(false);
 
   const [user, setUser] = React.useState<UserData>(() => loadUser());
   const [conn, setConn] = React.useState<BridgeConn>(() => loadConn());
@@ -380,6 +382,7 @@ export default function App() {
             const patch = (content.conteudo || content) as Partial<BookData>;
             if (patch && (patch.chapters || patch.glossary || patch.checklists)) {
               setPaidPatch(patch);
+              setPaidContentError('');
               try {
                 localStorage.setItem(LS_CONTEUDO_PAGO, JSON.stringify(patch));
               } catch {
@@ -390,13 +393,18 @@ export default function App() {
               showToast('Manual completo liberado na sua conta.');
             }
           } catch {
-            /* falha ao baixar conteúdo completo agora: mantém cache se existir */
+            /* falha ao baixar conteúdo completo: mantém cache se existir, mas avisa
+               o comprador com botão de tentar de novo — nunca capítulo vazio em silêncio */
+            setPaidContentError(
+              'Não deu para baixar o conteúdo completo do Manual agora. Confira sua conexão e toque em Tentar de novo. Se já tinha aberto antes, o que estava salvo neste aparelho continua aqui.'
+            );
           }
         } else {
           if (userRef.current.unlocked) {
             commitUser((u) => ({ ...u, unlocked: false }), { touch: true, sync: false });
           }
           setPaidPatch(null);
+          setPaidContentError('');
           try {
             localStorage.removeItem(LS_CONTEUDO_PAGO);
           } catch {
@@ -404,7 +412,13 @@ export default function App() {
           }
         }
       } catch {
-        /* token expirado ou offline */
+        /* token expirado ou offline: quem já tinha o Manual liberado precisa
+           saber por que o conteúdo completo pode não aparecer, com retry */
+        if (userRef.current.unlocked) {
+          setPaidContentError(
+            'Não deu para confirmar sua conta agora. Confira sua conexão e toque em Tentar de novo. Se o problema continuar, entre de novo em Minha conta.'
+          );
+        }
       }
     },
     [commitUser, showToast]
@@ -831,6 +845,27 @@ export default function App() {
         id="main-content"
         className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-14 md:pt-8"
       >
+        {paidContentError && (
+          <div
+            role="alert"
+            className="mb-5 rounded-2xl border border-[#B45309]/40 bg-[#FFF7E8] p-4 text-[#5C3A08]"
+          >
+            <p className="text-sm font-bold">Conteúdo completo não carregou</p>
+            <p className="mt-1 text-sm leading-relaxed">{paidContentError}</p>
+            <Button
+              className="mt-3 min-h-11"
+              disabled={paidContentRetrying}
+              onClick={() => {
+                setPaidContentRetrying(true);
+                void hydrateAccountAndContent(true).finally(() =>
+                  setPaidContentRetrying(false)
+                );
+              }}
+            >
+              {paidContentRetrying ? 'Tentando…' : 'Tentar de novo'}
+            </Button>
+          </div>
+        )}
         {view === 'home' && (
           <HomeView
             book={book}
@@ -1144,6 +1179,7 @@ export default function App() {
           setAccount(null);
           accountRef.current = null;
           setPaidPatch(null);
+          setPaidContentError('');
           try {
             localStorage.removeItem(LS_CONTEUDO_PAGO);
           } catch {
