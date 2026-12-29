@@ -19,3 +19,7 @@ Padrão da casa (o mesmo do salro-site):
 - Fonte: `src/` (Vite + React + TypeScript). Build: `npm ci && npm test && npm run lint && npm run build` (artefato em `dist/`, `base: ./` para o subpath `/salro-manual/`).
 - Publicação: GitHub Actions (`.github/workflows/pages.yml`) no push para `main`, mantendo a URL atual do GitHub Pages. Rollback: reverter o commit na `main` (ou republicar o commit anterior) e aguardar o workflow.
 - Não commitar segredos nem `.env*`; conteúdo pago continua vindo do Worker após login, fora do artefato público.
+
+## Onde paramos
+- Antes de criar/alterar qualquer coisa, leia `STATUS.md` (estado atual,
+  pendências e erros registrados) e atualize-o na mesma PR ao terminar.
