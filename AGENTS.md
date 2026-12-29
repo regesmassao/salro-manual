@@ -19,3 +19,8 @@ Padrão da casa (o mesmo do salro-site):
 - Fonte: `src/` (Vite + React + TypeScript). Build: `npm ci && npm test && npm run lint && npm run build` (artefato em `dist/`, `base: ./` para o subpath `/salro-manual/`).
 - Publicação: GitHub Actions (`.github/workflows/pages.yml`) no push para `main`, mantendo a URL atual do GitHub Pages. Rollback: reverter o commit na `main` (ou republicar o commit anterior) e aguardar o workflow.
 - Não commitar segredos nem `.env*`; conteúdo pago continua vindo do Worker após login, fora do artefato público.
+
+
+## Continuidade entre sessões e IAs (obrigatório)
+
+Antes de qualquer tarefa neste repositório — incluindo investigação, planeamento ou criação — lê `AI_PROJECT_MEMORY.md` e cumpre o protocolo central aí indicado. Confirma o estado vivo no GitHub, incluindo branch/commit, issues e PRs relevantes e checks/workflows recentes; inspecciona os logs de falhas relevantes e identifica bloqueios antes de implementar. Reconcilia o estado central com evidência actual, segue todas as restrições acima e, no fim, actualiza o `STATUS.md` central com resultados verificáveis. Se não houver acesso à memória ou aos logs necessários, informa o utilizador e pede acesso/conteúdo; não afirmes verificações que não fizeste.
