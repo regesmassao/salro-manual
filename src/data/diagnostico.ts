@@ -293,3 +293,49 @@ export function diagComputeResult(a: Record<string, string>): DiagResult {
     link,
   };
 }
+
+/* --- Overwell modelado (2026-12-30), nunca copiado ---
+   Só o que faltava, honesto: barras de prontidão derivadas das
+   próprias respostas (metodologia visível, sem nota fabricada),
+   projeção em marcos sem promessa de prazo de aprovação, objetivo
+   espelhado e reenquadramento sem culpa. Preço/garantia cedo ficam
+   na tela de resultado (DiagnosticoView), só para caminho viável. */
+
+export interface DiagBarra { label: string; pct: number; nota: string }
+
+export function diagProntidao(a: Record<string, string>): DiagBarra[] {
+  const docs = a.koseki === 'tenho' && a.cadeia === 'sim' ? 100
+    : a.koseki === 'cidade' || a.cadeia === 'falta' ? 50
+    : a.cadeia === 'nome' ? 40 : 20;
+  const apoio = ['parente', 'conhecido', 'empregador'].includes(a.garantidor) ? 100
+    : a.garantidor === 'ninguem' ? 0 : 30;
+  const dinheiro = a.sustento !== 'nenhum' && a.sustento !== 'naosei' && a.guardado === 'reserva' ? 100
+    : a.guardado === 'parte' ? 60 : a.guardado === 'pouco' ? 35 : a.guardado === 'nada' ? 10 : 30;
+  const japones = a.japones === 'n2' || a.japones === 'escola' ? 100
+    : a.japones === 'n3' ? 75 : a.japones === 'n4' ? 55 : a.japones === 'n5' ? 40
+    : a.japones === 'zero' ? 10 : 30;
+  const prazo = a.prazo === 'mais' ? 100 : a.prazo === '12m' ? 80
+    : a.prazo === '6m' ? 55 : a.prazo === '3m' ? 25 : 40;
+  return [
+    { label: 'Documentos da família', pct: docs, nota: 'koseki + cadeia de certidões, pelas suas respostas' },
+    { label: 'Apoio no Japão', pct: apoio, nota: 'garantidor/supporter declarado' },
+    { label: 'Dinheiro do começo', pct: dinheiro, nota: 'sustento provado + reserva guardada' },
+    { label: 'Japonês hoje', pct: japones, nota: 'nível que você declarou' },
+    { label: 'Prazo realista', pct: prazo, nota: 'tempo que você imagina até ir' },
+  ];
+}
+
+export function diagObjetivoEspelhado(a: Record<string, string>): string {
+  if (a.objetivo === 'morar') return 'Você disse: morar e trabalhar no Japão por anos. O plano abaixo é montado para esse objetivo — não para uma viagem curta.';
+  if (a.objetivo === 'ano') return 'Você disse: passar até 1 ano conhecendo, trabalhando para custear a viagem. O plano abaixo respeita esse objetivo.';
+  return 'Você ainda não fechou o objetivo. Sem problema: o plano abaixo mostra o caminho provável para você decidir com calma.';
+}
+
+export const DIAG_MARCOS: Record<DiagResult['cat'], string[]> = {
+  nisei: ['Semana 1: árvore da família + koseki conferido', 'Semana 2: garantidor e sustento definidos', 'Semana 3: certidões e traduções na ordem da lista', 'Semana 4: conferir lista oficial da sua rota antes de protocolar'],
+  sansei: ['Semana 1: cadeia avós → pais → você desenhada', 'Semana 2: garantidor/sustento destravado', 'Semana 3: certidões completas, nomes iguais', 'Semana 4: antecedentes e koseki só perto da entrega'],
+  yonsei: ['Semana 1: supporter confirmado', 'Semana 2: japonês da sua idade em estudo com prova marcada', 'Semana 3: cadeia até os bisavós completa', 'Semana 4: saúde, seguro e lista oficial do programa conferidos'],
+  wh: ['Semana 1: consulado e cota do ano conferidos', 'Semana 2: currículo, plano do ano e carta nos modelos oficiais', 'Semana 3: provas de dinheiro juntadas', 'Semana 4: seguro e reservas conferidos antes de protocolar'],
+  descoberta: ['Semana 1: árvore da família no papel', 'Semana 2: certidões de casa juntadas', 'Semana 3: nome exato e cidade do ancestral descobertos', 'Semana 4: responder de novo com a geração sabida'],
+  sem: ['Semana 1: entender onde o caso trava nesta base', 'Semana 2: não pagar promessa fora da regra oficial', 'Semana 3: acompanhar se algo muda (idade, moradia, descendência)', 'Semana 4: responder de novo se a situação mudar'],
+};
