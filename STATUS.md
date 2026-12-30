@@ -16,6 +16,14 @@ Atualizado: 2026-12-30 (conferências pós-reset, grill do Reges)
   acesso total uso do dono) já estão no código.
 - Correção 2026-12-30: falha ao baixar conteúdo pago agora mostra aviso
   com botão "Tentar de novo" (antes era silenciosa).
+- Diagnóstico 2026-12-30 (mecanismo Overwell modelado, nunca copiado;
+  exemplo aprovado pelo Reges): resultado ganhou objetivo espelhado,
+  reenquadramento sem culpa, barras de prontidão derivadas só das
+  respostas (metodologia visível, sem nota oficial/promessa de visto),
+  marcos semana 1–4 de preparo e preço/garantia cedo no resultado
+  (R$ 197 primeiros 100/depois R$ 997, garantia 7 dias, antes de
+  cadastro) só para caminho viável. Sem preço atrás de e-mail, sem
+  carregamento teatral, sem prova social sem fonte.
 
 ## Aguardando conferência do Reges no iPhone
 1. Fechar/reabrir o app (cache) e confirmar: progresso %, próximo capítulo

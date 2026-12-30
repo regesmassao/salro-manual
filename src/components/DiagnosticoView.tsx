@@ -16,8 +16,11 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import {
   DIAG_CHECKLIST,
+  DIAG_MARCOS,
   DIAG_QUESTIONS,
   diagComputeResult,
+  diagObjetivoEspelhado,
+  diagProntidao,
 } from '@/data/diagnostico';
 import { urlSegura } from '@/data/manual';
 import { cn } from '@/lib/utils';
@@ -79,6 +82,46 @@ export const DiagnosticoView: React.FC<DiagnosticoViewProps> = ({
 
         <Card className="p-6 sm:p-8 space-y-7">
           <section>
+            <p className="text-[0.9688rem] text-[#1B2A4A] leading-relaxed">{diagObjetivoEspelhado(answers)}</p>
+            <p className="mt-2 text-[0.9375rem] text-[#2D3C57] leading-relaxed">
+              Se algo trava, não é falta de capacidade sua: é documento, ordem e prazo. Isso se resolve passo a passo, na ordem certa.
+            </p>
+          </section>
+
+          <section className="border-t border-[#E6ECF5] pt-6">
+            <h2 className="text-lg font-bold text-[#091835] mb-1">Sua prontidão hoje</h2>
+            <p className="text-sm text-[#2D3C57] leading-relaxed mb-4">
+              Barras calculadas só das suas respostas, para você enxergar onde está. Não é nota oficial nem promessa de visto.
+            </p>
+            <div className="space-y-3.5">
+              {diagProntidao(answers).map((b) => (
+                <div key={b.label}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-[0.9375rem] font-semibold text-[#091835]">{b.label}</p>
+                    <p className="text-sm font-bold text-[#091835] tabular-nums">{b.pct}%</p>
+                  </div>
+                  <div className="mt-1 h-2.5 rounded-full bg-[#E6ECF5]" role="img" aria-label={`${b.label}: ${b.pct}%`}>
+                    <div className="h-2.5 rounded-full bg-[#091835]" style={{ width: `${b.pct}%` }} />
+                  </div>
+                  <p className="mt-0.5 text-[0.8125rem] text-[#2D3C57]">{b.nota}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="border-t border-[#E6ECF5] pt-6">
+            <h2 className="text-lg font-bold text-[#091835] mb-3">Seu próximo mês, em marcos</h2>
+            <ol className="space-y-2.5">
+              {DIAG_MARCOS[r.cat].map((m) => (
+                <li key={m} className="text-[0.9375rem] text-[#1B2A4A] leading-relaxed">{m}</li>
+              ))}
+            </ol>
+            <p className="mt-2.5 text-sm text-[#2D3C57] leading-relaxed">
+              Marcos de preparo, não data de aprovação: quem decide o visto é o governo japonês, sem prazo prometido.
+            </p>
+          </section>
+
+          <section className="border-t border-[#E6ECF5] pt-6">
             <h2 className="text-lg font-bold text-[#091835] mb-3">Onde pode travar</h2>
             {r.travas.length > 0 ? (
               <ul className="space-y-2.5">
@@ -168,6 +211,22 @@ export const DiagnosticoView: React.FC<DiagnosticoViewProps> = ({
               <strong>Não é promessa de visto.</strong> Quem decide é o governo japonês. Antes de protocolar, confira a lista atual no consulado da sua região ou na Agência de Imigração (ISA). Regra muda: fontes consultadas em <strong>23/12/2026</strong>.
             </div>
           </section>
+
+          {cl && (
+            <section className="border-t border-[#E6ECF5] pt-6">
+              <h2 className="text-lg font-bold text-[#091835] mb-2">Quanto custa continuar</h2>
+              <p className="text-[0.9688rem] text-[#1B2A4A] leading-relaxed">
+                A Etapa 1 e o capítulo 1 são <strong>grátis</strong>. O Manual completo custa{' '}
+                <strong>R$ 197 para os primeiros 100 leitores</strong> (depois R$ 997), pagamento único,
+                Pix ou cartão no Brasil, com <strong>garantia de 7 dias</strong>. Preço e garantia ditos
+                aqui, antes de qualquer cadastro — sem surpresa depois.
+              </p>
+              <a href="https://salro.com.br/manual/" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#D9E2F0] bg-white px-4 py-3 text-sm font-semibold text-[#091835] hover:bg-[#F1F5FB] transition-colors">
+                Ver o Manual completo e montar meu pedido
+                <ExternalLink className="h-4 w-4 shrink-0 text-[#2D3C57]" />
+              </a>
+            </section>
+          )}
 
           <div className="border-t border-[#E6ECF5] pt-6 space-y-3">
             {cl ? (
