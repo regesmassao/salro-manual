@@ -795,7 +795,7 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F9FC] px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFF8EC] px-6 text-center">
         <BrandMark tone="navy" size="md" />
         <h1 className="mt-5 text-xl font-bold text-[#091835]">
           Não deu para abrir o manual
@@ -812,7 +812,7 @@ export default function App() {
 
   if (!book) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F9FC] px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFF8EC] px-6 text-center">
         <BrandMark tone="navy" size="md" />
         <p className="mt-4 text-sm font-medium text-[#2D3C57]">Abrindo o manual…</p>
       </div>
@@ -821,7 +821,7 @@ export default function App() {
 
   return (
     <div
-      className="flex min-h-screen flex-col bg-[#F7F9FC] text-[#1B2A4A]"
+      className="flex min-h-screen flex-col bg-[#FFF8EC] text-[#1B2A4A]"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >

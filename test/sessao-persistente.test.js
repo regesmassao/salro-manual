@@ -34,8 +34,8 @@ test('iPhone pode guardar senha (autocomplete) sem app guardar', () => {
   assert.match(i, /type=\{show \? 'text' : 'password'\}/);
 });
 
-test('versão 1.17.7 consistente', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '1.17.7');
-  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.7'/);
-  assert.match(ler('public/sw.js'), /salro-manual-v2-0-3/);
+test('versão 1.17.8 consistente', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '1.17.8');
+  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.8'/);
+  assert.match(ler('public/sw.js'), /salro-manual-v2-0-4/);
 });

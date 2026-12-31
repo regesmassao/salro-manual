@@ -576,7 +576,7 @@ export const OnboardingDialog: React.FC<{
               <div>
                 <p className="text-sm font-bold text-[#091835]">Busque pelo problema</p>
                 <p className="mt-0.5 text-sm text-[#2D3C57] leading-relaxed">
-                  Chegou uma carta da prefeitura? Escreva com as suas palavras — o app leva direto à parte do livro que resolve.
+                  Chegou uma carta da prefeitura? Escreva com as suas palavras — o app leva direto à parte do livro que resolve. No Início, comece pela pergunta grande e pelos atalhos: Etapa 1 (documentos), diagnóstico, capítulos, busca e glossário.
                 </p>
               </div>
             </div>

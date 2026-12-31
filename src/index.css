@@ -3,9 +3,9 @@
 @theme inline {
   --color-navy: #091835;
   --color-navy-hover: #16305f;
-  --color-paper: #F7F9FC;
-  --color-surface: #FFFFFF;
-  --color-hairline: #D9E2F0;
+  --color-paper: #FFF8EC;
+  --color-surface: #FFFDF7;
+  --color-hairline: #E3D9C4;
   --color-gold: #C9A227;
   --color-crimson: #E60012;
   --color-crimson-hover: #B8000E;
@@ -43,23 +43,23 @@
 }
 
 :root {
-  --background: #F7F9FC;
+  --background: #FFF8EC;
   --foreground: #1B2A4A;
-  --card: #FFFFFF;
+  --card: #FFFDF7;
   --card-foreground: #1B2A4A;
-  --popover: #FFFFFF;
+  --popover: #FFFDF7;
   --popover-foreground: #1B2A4A;
   --primary: #091835;
   --primary-foreground: #FFFFFF;
-  --secondary: #EEF3FA;
+  --secondary: #F6ECD8;
   --secondary-foreground: #091835;
-  --muted: #EEF3FA;
+  --muted: #F6ECD8;
   --muted-foreground: #2D3C57;
   --accent: #E60012;
   --accent-foreground: #FFFFFF;
   --destructive: #B42318;
   --destructive-foreground: #FFFFFF;
-  --border: #D9E2F0;
+  --border: #E3D9C4;
   --input: #CFD9E8;
   --ring: #E60012;
   --radius: 0.875rem;
@@ -73,16 +73,16 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    font-size: 16px;
+    font-size: 17px;
   }
   html[data-font-size="small"] {
-    font-size: 14.5px;
+    font-size: 15.5px;
   }
   html[data-font-size="normal"] {
-    font-size: 16px;
+    font-size: 17px;
   }
   html[data-font-size="large"] {
-    font-size: 18.5px;
+    font-size: 19.5px;
   }
 
   body {
@@ -118,7 +118,7 @@
   color: #1B2A4A;
   line-height: 1.78;
   max-width: 68ch;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
 }
 .reader-prose-small {
   font-size: 0.96875rem;
@@ -279,6 +279,8 @@
   }
 
   [class~="bg-[#F7F9FC]"],
+  [class~="bg-[#FFF8EC]"],
+  [class~="bg-[#FFFDF7]"],
   [class~="bg-[#FCFDFE]"] {
     background-color: var(--color-paper);
   }

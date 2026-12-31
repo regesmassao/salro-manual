@@ -97,14 +97,14 @@ export const AppHeader: React.FC<AppChromeProps> = ({
             type="button"
             onClick={() => onNavigate('search')}
             aria-label="Buscar no livro"
-            className="flex md:hidden h-10 w-10 items-center justify-center rounded-lg text-[#E2E8F5] hover:bg-white/10 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
+            className="flex md:hidden h-11 w-11 items-center justify-center rounded-lg text-[#E2E8F5] hover:bg-white/10 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
           >
             <Search className="h-[19px] w-[19px]" />
           </button>
           <button
             type="button"
             onClick={onOpenAccount}
-            className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap shrink-0 rounded-xl bg-white/10 px-3.5 py-1.5 text-[13.5px] font-semibold text-white hover:bg-white/18 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
+            className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap shrink-0 rounded-xl bg-white/10 px-3.5 py-1.5 text-[13.5px] font-semibold text-white hover:bg-white/18 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
             title={syncLabel}
           >
             {accountEmail ? (
@@ -137,7 +137,7 @@ export const BottomNav: React.FC<{
     aria-label="Navegação inferior"
     className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[#C5D2E6] bg-white shadow-[0_-4px_16px_rgba(9,24,53,0.10)] md:hidden pb-safe"
   >
-    <div className="grid h-16 grid-cols-5 items-center bg-white">
+    <div className="grid h-[72px] grid-cols-5 items-center bg-white">
       {MOBILE_TABS.map((tab) => {
         const active = isNavActive(tab.id, currentView);
         const Icon = tab.icon;
@@ -148,7 +148,7 @@ export const BottomNav: React.FC<{
             onClick={() => onNavigate(tab.id)}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'relative flex h-full min-h-[52px] flex-col items-center justify-center gap-1 bg-white text-[12px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E60012]',
+              'relative flex h-full min-h-[64px] flex-col items-center justify-center gap-1 bg-white text-[13px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E60012]',
               active ? 'text-[#091835]' : 'text-[#2D3C57]'
             )}
           >
@@ -158,7 +158,7 @@ export const BottomNav: React.FC<{
                 aria-hidden="true"
               />
             )}
-            <Icon className={cn('h-5 w-5', active ? 'text-[#E60012]' : 'text-[#2D3C57]')} />
+            <Icon className={cn('h-6 w-6', active ? 'text-[#E60012]' : 'text-[#2D3C57]')} />
             <span className="whitespace-nowrap">{tab.label}</span>
           </button>
         );

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Bell,
   BookOpen,
+  BookText,
   Briefcase,
   Check,
   CheckSquare,
@@ -134,23 +135,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const activeWindow = HOME_WINDOWS.find((w) => w.id === openWindowId) || null;
 
   return (
-    <div className="space-y-8 sm:space-y-10 animate-salro-enter">
+    <div className="space-y-6 sm:space-y-8 animate-salro-enter">
       {/* ===== Hero Split (Desktop 12-col / Mobile stacked) ===== */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-[#D9E2F0] bg-white p-6 sm:p-8 lg:p-9">
+        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border-2 border-[#091835] bg-[#FFFDF7] p-6 sm:p-8 lg:p-10">
           <div>
-            <p className="text-sm font-semibold tracking-wide text-[#2D3C57]">
+            <p className="flex items-center gap-2 text-base font-bold tracking-wide text-[#091835]">
+              <span className="h-3 w-3 rounded-full bg-[#E60012]" aria-hidden="true" />
               Etapa 1 <span aria-hidden="true">·</span> Comece aqui <span aria-hidden="true">·</span> Grátis
             </p>
-            <h1 className="mt-2.5 text-[1.75rem] sm:text-[2.125rem] lg:text-[2.375rem] font-bold tracking-tight text-[#091835] leading-[1.14] [text-wrap:balance]">
-              Quais documentos eu junto primeiro?
+            <h1 className="mt-3 text-[2.625rem] sm:text-[3.25rem] lg:text-[3.75rem] font-bold tracking-tight text-[#091835] leading-[1.04] [text-wrap:balance]">
+              Como faço sem errar?
             </h1>
-            <p className="mt-3 max-w-xl text-[0.9688rem] sm:text-base text-[#2D3C57] leading-relaxed">
+            <p className="mt-3 text-xl sm:text-2xl font-bold text-[#091835] leading-snug">
+              Comece pela Etapa 1: quais documentos eu junto primeiro?
+            </p>
+            <p className="mt-3 max-w-xl text-lg text-[#2D3C57] leading-relaxed">
               16 perguntas curtas, uma por tela. No fim: seu caminho provável, onde pode travar e o próximo passo — sem custo e sem promessa de visto.
             </p>
 
             <div className="mt-6">
-              <Button size="lg" onClick={onStartDiag} className="w-full sm:w-auto bg-[#091835] hover:bg-[#16305f] text-white">
+              <Button size="lg" onClick={onStartDiag} className="w-full sm:w-auto min-h-[60px] px-7 text-lg font-bold bg-[#091835] hover:bg-[#16305f] text-white">
                 <span>Descubra seu caminho</span>
                 <ArrowRight className="h-4 w-4 text-[#C9A227]" />
               </Button>
@@ -174,19 +179,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     onClick={() => onSelectEtapaPath(p.id)}
                     aria-pressed={selected}
                     className={cn(
-                      'group relative flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]',
+                      'group relative flex min-h-[80px] flex-col items-start justify-center rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]',
                       selected
                         ? 'border-[#091835] bg-[#091835] text-white'
                         : 'border-[#D9E2F0] bg-[#F7F9FC] text-[#091835] hover:border-[#091835]/40 hover:bg-white'
                     )}
                   >
                     <div className="flex w-full items-center justify-between gap-1">
-                      <span className="text-[0.875rem] font-bold leading-tight">{p.name}</span>
+                      <span className="text-base font-bold leading-tight">{p.name}</span>
                       {selected && <Check className="h-4 w-4 text-[#C9A227] shrink-0" />}
                     </div>
                     <span
                       className={cn(
-                        'mt-1 text-[0.7188rem] leading-snug',
+                        'mt-1 text-sm leading-snug',
                         selected ? 'text-[#E2E8F5]' : 'text-[#2D3C57]'
                       )}
                     >
@@ -253,7 +258,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="border-t border-white/20 pt-3.5">
                 <div className="flex items-center justify-between text-sm text-[#DCE6F5] mb-2">
                   <span>Progresso no livro</span>
-                  <span className="font-semibold tabular-nums text-white">{totalProgressPct}% lido</span>
+                  <span className="text-2xl font-bold tabular-nums text-white">{totalProgressPct}% lido</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
                   <div
@@ -266,6 +271,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* ===== Atalhos grandes (OJO): Início curto, um toque por caminho ===== */}
+      <nav aria-label="Atalhos do Manual" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {[
+          { label: 'Etapa 1 — documentos', sub: 'Sua lista primeiro', icon: FileText, action: onOpenEtapaList },
+          { label: 'Diagnóstico', sub: '16 perguntas grátis', icon: Search, action: onStartDiag },
+          { label: 'Capítulos', sub: '12 capítulos · cap. 1 grátis', icon: BookOpen, action: () => onNavigate('chapters') },
+          { label: 'Busca pelo problema', sub: 'Com suas palavras', icon: HelpCircle, action: () => onNavigate('search') },
+          { label: 'Glossário', sub: 'Japonês → português', icon: BookText, action: () => onNavigate('glossary') },
+        ].map((a) => (
+          <button
+            key={a.label}
+            type="button"
+            onClick={a.action}
+            className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl border-2 border-[#E3D9C4] bg-[#FFFDF7] p-4 text-left transition-colors hover:border-[#091835] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
+          >
+            <a.icon className="h-7 w-7 text-[#091835]" aria-hidden="true" />
+            <span>
+              <span className="block text-base font-bold leading-snug text-[#091835]">{a.label}</span>
+              <span className="mt-0.5 block text-sm text-[#2D3C57]">{a.sub}</span>
+            </span>
+          </button>
+        ))}
+      </nav>
 
       {/* ===== Inline First-Steps Card (never blocks header or bottom menu) ===== */}
       {!user.onboarded && (
@@ -386,8 +415,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </Card>
       </section>
 
-      {/* ===== Moment Windows ===== */}
-      <section>
+      {/* ===== Moment Windows (dobra) ===== */}
+      <details className="rounded-3xl border border-[#E3D9C4] bg-[#FFFDF7] p-5 sm:p-6">
+        <summary className="flex min-h-[56px] cursor-pointer items-center text-xl font-bold text-[#091835]">Momentos da jornada — toque para abrir</summary>
+      <section className="mt-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-4">
           <div>
             <h2 className="text-[1.375rem] font-bold tracking-tight text-[#091835]">
@@ -503,8 +534,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
         )}
       </section>
 
-      {/* ===== Common Problems ===== */}
-      <section>
+      </details>
+
+      {/* ===== Common Problems (dobra) ===== */}
+      <details className="rounded-3xl border border-[#E3D9C4] bg-[#FFFDF7] p-5 sm:p-6">
+        <summary className="flex min-h-[56px] cursor-pointer items-center text-xl font-bold text-[#091835]">Problemas comuns — toque para abrir</summary>
+      <section className="mt-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-4">
           <h2 className="text-[1.375rem] font-bold tracking-tight text-[#091835]">
             Problemas comuns
@@ -545,6 +580,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           })}
         </div>
       </section>
+
+      </details>
 
       {/* ===== Progress & Account Companion Grid ===== */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
