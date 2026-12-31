@@ -285,7 +285,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             key={a.label}
             type="button"
             onClick={a.action}
-            className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl border-2 border-[#E3D9C4] bg-[#FFFDF7] p-4 text-left transition-colors hover:border-[#091835] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
+            className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl border-2 border-[#D9E2F0] bg-[#FFFDF7] p-4 text-left transition-colors hover:border-[#091835] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
           >
             <a.icon className="h-7 w-7 text-[#091835]" aria-hidden="true" />
             <span>
@@ -416,7 +416,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* ===== Moment Windows (dobra) ===== */}
-      <details className="rounded-3xl border border-[#E3D9C4] bg-[#FFFDF7] p-5 sm:p-6">
+      <details className="rounded-3xl border border-[#D9E2F0] bg-[#FFFDF7] p-5 sm:p-6">
         <summary className="flex min-h-[56px] cursor-pointer items-center text-xl font-bold text-[#091835]">Momentos da jornada — toque para abrir</summary>
       <section className="mt-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-4">
@@ -537,7 +537,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </details>
 
       {/* ===== Common Problems (dobra) ===== */}
-      <details className="rounded-3xl border border-[#E3D9C4] bg-[#FFFDF7] p-5 sm:p-6">
+      <details className="rounded-3xl border border-[#D9E2F0] bg-[#FFFDF7] p-5 sm:p-6">
         <summary className="flex min-h-[56px] cursor-pointer items-center text-xl font-bold text-[#091835]">Problemas comuns — toque para abrir</summary>
       <section className="mt-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-4">
