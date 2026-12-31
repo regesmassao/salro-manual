@@ -1,6 +1,6 @@
 {
   "name": "salro-manual",
-  "version": "1.17.13",
+  "version": "1.17.14",
   "private": true,
   "description": "Salro Manual — Brasileiro no Japão (PWA)",
   "main": "server.js",
@@ -16,6 +16,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@sentry/react": "11.30.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
