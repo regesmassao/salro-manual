@@ -1142,6 +1142,7 @@ export default function App() {
         <AppFooter
           versionText={footerText(book)}
           onOpenTerms={() => navigate('terms')}
+          onOpenSupport={() => setSupportOpen(true)}
         />
       </main>
 

@@ -4,7 +4,25 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (isotipo oficial no rodapé v1.17.12 abaixo)
+Atualizado: 2026-12-31 (suporte no rodapé v1.17.13 abaixo)
+
+## v1.17.13 (2026-12-31) — suporte no rodapé padronizado
+- Auditoria 2026-12-31: isotipo oficial sozinho, frase "Valorizando
+  cada momento." só no rodapé e versão já estavam certos; faltava o
+  suporte no rodapé (existia só dentro do app).
+- Correção só disso: rodapé ganhou "Falar com o suporte" (toque de
+  44px, sublinhado, retorno visual ao tocar) reutilizando a mesma
+  janela de suporte in-app (SupportSheet via setSupportOpen), sem
+  canal novo. Isotipo continua sozinho, frase/versão legíveis,
+  "Termos e privacidade" com o mesmo toque de 44px. Ajuda no app
+  atualizada na mesma versão. Preço R$ 197/checkout/login (incl.
+  Google oculto até OAuth)/Etapa 1/dados intactos.
+- Cache SW public v2-0-9 / raiz v1-17-13; teste
+  test/rodape-suporte.test.js. Foto antes/depois (valores
+  fictícios) na pasta do objetivo. Rollback: reverter merge
+  v1.17.13 (volta v1.17.12, suporte segue dentro do app).
+- Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone
+  e tocar "Falar com o suporte" no rodapé).
 
 ## v1.17.12 (2026-12-31) — isotipo oficial no rodapé (#50)
 - Reges percebeu isotipo errado no rodapé. Causa: `BrandMark` usava os PNGs
