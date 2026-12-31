@@ -4,7 +4,7 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-30 (conferências pós-reset, grill do Reges)
+Atualizado: 2026-12-31 (ícone escuro papel claro v1.17.5)
 
 ## Estado
 - Produção: Vite/React em GitHub Pages, URL `regesmassao.github.io/salro-manual/`.
@@ -24,6 +24,31 @@ Atualizado: 2026-12-30 (conferências pós-reset, grill do Reges)
   (R$ 197 primeiros 100/depois R$ 997, garantia 7 dias, antes de
   cadastro) só para caminho viável. Sem preço atrás de e-mail, sem
   carregamento teatral, sem prova social sem fonte.
+
+- Ícone v1.17.5 (2026-12-31, desenho aprovado pelo Reges no exemplo dos
+  6 ícones escuros papel claro): fundo #090E1C, isotipo papel claro
+  #FFF8EC (não bege), faísca Manual Vermelho Japão #E60012, sem a barra
+  vermelha antiga. Novos: public/icon-180.png (apple-touch),
+  icon-192/512.png (manifest any), icon-maskable-192/512.png,
+  favicon-32.png e icon.svg reembutido (raiz = public). Os PNGs NÃO vão
+  binários no repo: o conector GitHub só sobe texto UTF-8 (testado
+  2026-12-31 na branch: PNG latin-1 corrompeu 1268->1879 bytes e base64
+  foi gravado literal; arquivo de teste removido da branch). Eles vivem
+  como payload em scripts/icones-base64.json e scripts/gerar-icones.mjs
+  os escreve byte a byte no dist/ a cada build (package.json build);
+  o site publicado serve PNG de verdade. Não "consertar" subindo PNG
+  pelo conector sem conferir o hash do blob. Manifest
+  background/theme #090E1C; cache SW public v2-0-1 / raiz v1-17-5;
+  versão 1.17.4 -> 1.17.5 (package, src/data/manual.ts, app.js legado).
+  Dados/login/preço/checkout intactos; nada apagado.
+  Já lido: AGENTS.md + este STATUS + exemplo aprovado antes de alterar.
+  Decidido: recolorir o isotipo do icon.svg atual (mesma forma) em vez
+  de redesenhar; maskable com respiro (marca ~62% da altura).
+  Feito: ícones gerados, referências atualizadas, teste
+  test/icones-escuros.test.js. Falta: conferência do Reges no iPhone
+  (ícone na tela inicial pode exigir remover e readicionar o atalho) e
+  a conferência já listada abaixo. Status não bloqueia publicar
+  (regra do Reges, 2026-12-31).
 
 ## Aguardando conferência do Reges no iPhone
 1. Fechar/reabrir o app (cache) e confirmar: progresso %, próximo capítulo

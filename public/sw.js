@@ -4,7 +4,7 @@
      NUNCA entram no cache — vão sempre à rede.
    - Troca de versão é atômica: um único nome de cache por versão; ao ativar,
      todos os caches antigos são apagados. */
-const CACHE = 'salro-manual-v2-0-0';
+const CACHE = 'salro-manual-v2-0-1';
 const SHELL = [
   './',
   './index.html',
@@ -14,7 +14,7 @@ const SHELL = [
 ];
 /* Ícones: entram no cache quando existirem no servidor (upload separado),
    sem travar a instalação do núcleo. */
-const ICONS = ['./icon.svg?v=141'];
+const ICONS = ['./icon-180.png?v=1175', './icon-192.png?v=1175', './icon-512.png?v=1175', './icon-maskable-192.png?v=1175', './icon-maskable-512.png?v=1175', './favicon-32.png?v=1175', './icon.svg?v=1175'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
