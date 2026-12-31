@@ -4,7 +4,19 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (suporte no rodapé v1.17.13 abaixo)
+Atualizado: 2026-12-31 (auditoria isotipo no meio do rodapé; v1.17.13 abaixo)
+
+## Auditoria 2026-12-31 — isotipo no meio do rodapé (padrão de referência)
+- Pedido do Reges: isotipo no meio em todos os rodapés, padrão do Manual.
+  Auditoria do head v1.17.13: JÁ estava completo — isotipo oficial sozinho
+  centrado (flex flex-col items-center + text-center, h-14 = 56px, faísca
+  Vermelho Japão #E60012 só detalhe), frase só no rodapé, versão centrada,
+  "Falar com o suporte" 44px reutilizando o suporte in-app, papel #FFFCF5.
+- Sem bump de versão: nenhuma mudança de tela/função; bump sem mudança seria
+  versão falsa. Só o teste test/rodape-suporte.test.js ganhou travas do
+  centro/tamanho para o padrão não regredir. Preço/checkout/login intactos.
+- Rollback: reverter o PR desta auditoria (só teste + STATUS).
+- Falta: conferência do Reges no iPhone (já listada na v1.17.13).
 
 ## v1.17.13 (2026-12-31) — suporte no rodapé padronizado
 - Auditoria 2026-12-31: isotipo oficial sozinho, frase "Valorizando

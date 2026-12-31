@@ -12,6 +12,10 @@ test('rodapé padronizado: isotipo sozinho, frase, versão e suporte reutilizand
   assert.match(footer, /<BrandMark tone="light" size="md" \/>/);
   assert.doesNotMatch(footer, />\s*Salro\s*</);
   assert.match(footer, /Valorizando cada momento\./);
+  // Isotipo NO MEIO: coluna centrada, texto centrado, marca 56px (h-14)
+  assert.match(footer, /text-center/);
+  assert.match(footer, /flex flex-col items-center/);
+  assert.match(ler('src/components/BrandMark.tsx'), /md: 'h-14 w-auto'/);
   assert.match(footer, /\{versionText\}/);
   // Link de suporte legível e tocável (44px), com retorno visual do toque
   assert.match(footer, /onOpenSupport/);
