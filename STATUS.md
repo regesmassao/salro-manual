@@ -4,7 +4,26 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (sessão persistente v1.17.7, #36; auditoria copiar acesso #38 abaixo)
+Atualizado: 2026-12-31 (OJO v1.17.8 abaixo; antes sessão persistente v1.17.7, #36)
+
+## v1.17.8 (2026-12-31) — padrão OJO do Salário aplicado ao Manual
+- Autorizado pelo Reges. Hero benefício gigante "Como faço sem errar?"
+  (cabeça do usuário), Etapa 1 documentos primeiro logo abaixo; papel
+  claro #FFF8EC + marinho, acento Manual Vermelho Japão #E60012 só em
+  detalhe (ponto/foco/ícone ativo), nunca valor nem texto longo — preço
+  R$ 197 segue marinho. Fonte normal 17px, leitura maior, toques maiores
+  (CTA 60px, atalhos 92px, abas 72px).
+- Início curto: 5 atalhos grandes (Etapa 1 documentos, diagnóstico,
+  capítulos, busca pelo problema, glossário) e dobras para momentos da
+  jornada e problemas comuns. Zero função removida: 12 capítulos (cap. 1
+  grátis), progresso %, próximo capítulo/continuar, magic link/entrar sem
+  senha, compra desbloqueia só o pago, preço/checkout intactos, conteúdo
+  pago só após login (Neon/Worker), suporte, login memorizado 180d,
+  manifest absoluto /salro-manual/, senha mascarada com olho.
+- Ajuda no app atualizada na mesma versão (Início/atalhos/dobras).
+  Cache SW public v2-0-4 / raiz v1-17-8; teste test/ojo-manual.test.js.
+  Rollback: reverter o merge da v1.17.8 (volta v1.17.7).
+- Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone).
 
 ## Copiar acesso/chave — auditoria 2026-12-31 (#38): NÃO se aplica ao Manual
 - Pedido: botão "Copiar acesso" igual ao do Vendas (link + chave da
