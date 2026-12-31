@@ -4,7 +4,32 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (sessão persistente v1.17.7, #36)
+Atualizado: 2026-12-31 (sessão persistente v1.17.7, #36; auditoria copiar acesso #38 abaixo)
+
+## Copiar acesso/chave — auditoria 2026-12-31 (#38): NÃO se aplica ao Manual
+- Pedido: botão "Copiar acesso" igual ao do Vendas (link + chave da
+  nuvem) onde houver chave/link copiável; senha de login nunca
+  copiar/mostrar.
+- Auditoria de `src/` (produção Vite/React): o Manual NÃO tem campo de
+  chave secreta de sync visível/editável. O acesso é conta: login com
+  senha (mascarada + olho, v1.17.6; senha nunca guardada pelo app),
+  link mágico por e-mail (uso único, chega no e-mail, é consumido do
+  `#acesso=` e apagado da URL ao abrir — nunca exibido no app) e token
+  de sessão revogável em `sm-conta` (credencial bearer: nunca copiar,
+  mostrar ou registrar).
+- Ponte legada `sm-conn` (url+key) ainda existe no código de sync, mas
+  sem nenhum campo na tela (SettingsView não renderiza link/chave) e a
+  Central não lê ponte do Manual: botão de copiar exporia uma chave
+  invisível sem destino útil. Não inventar botão de copiar senha/token.
+- Já existe "Copiar link do Manual" no leitor (link público do app,
+  sem segredo). Ressalva registrada: ele copia `location.href`; o
+  `#acesso=` é removido ao abrir, mas endurecer para copiar só
+  origem+caminho fica como melhoria futura (sem urgência, não feito
+  nesta etapa para não mexer em produção sem necessidade).
+- Conclusão: nenhuma mudança de código/versão no Manual nesta etapa;
+  só este registro. Rollback: reverter este commit de STATUS.
+  Reavaliar se um dia o Manual ganhar campo de chave sync visível.
+
 
 ## v1.17.7 (2026-12-31) — sessão memorizada, login só primeira vez (#36)
 - Reges: ícone pedia login/senha toda vez. Auditoria: token já ficava
