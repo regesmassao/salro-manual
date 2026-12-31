@@ -4,8 +4,24 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (Entrar com Google v1.17.11 abaixo; papel
-quase branco quente v1.17.10; papel claro v1.17.9)
+Atualizado: 2026-12-31 (isotipo oficial no rodapé v1.17.12 abaixo)
+
+## v1.17.12 (2026-12-31) — isotipo oficial no rodapé (#50)
+- Reges percebeu isotipo errado no rodapé. Causa: `BrandMark` usava os PNGs
+  antigos `src/assets/brand/salro-mark-*.png` (S-árvore creme #FBE5BF +
+  faísca cobre, cor antiga), diferentes do ícone oficial v1.17.5.
+- Correção: marca derivada do arquivo oficial transparente do isotipo
+  aprovado (S-árvore), traço papel #FFFCF5 no marinho / marinho #091835 no
+  papel, faísca da coroa Vermelho Japão #E60012 (acento Manual, só detalhe),
+  em `src/lib/brand-mark.ts` (data URI, sem binário novo no repo). Rodapé
+  assina com o isotipo sozinho, maior (h-14), linha "Valorizando cada
+  momento." mantida; topo/telas usam a mesma marca corrigida. Ajuda no app
+  atualizada na mesma versão. Zero função removida; preço R$ 197/checkout/
+  login (incl. Google v1.17.11)/dados intactos.
+- Cache SW public v2-0-8 / raiz v1-17-12; teste
+  test/isotipo-rodape.test.js barra a marca antiga voltar.
+  Rollback: reverter merge v1.17.12 (volta v1.17.11).
+- Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone).
 
 ## v1.17.11 (2026-12-31) — Entrar com Google como opção extra
 - Aprovado pelo Reges: Google é opção EXTRA. O caminho principal

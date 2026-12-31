@@ -1,6 +1,5 @@
 import React from 'react';
-import markNavy from '@/assets/brand/salro-mark-navy.png';
-import markLight from '@/assets/brand/salro-mark-light.png';
+import { MARK_LIGHT, MARK_NAVY } from '@/lib/brand-mark';
 import { cn } from '@/lib/utils';
 
 interface BrandMarkProps {
@@ -22,7 +21,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   className,
 }) => (
   <img
-    src={tone === 'light' ? markLight : markNavy}
+    src={tone === 'light' ? MARK_LIGHT : MARK_NAVY}
     alt="Salro"
     className={cn(SIZE_MAP[size], 'select-none object-contain shrink-0', className)}
     draggable={false}
