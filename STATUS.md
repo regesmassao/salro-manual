@@ -4,7 +4,25 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (OJO v1.17.8 abaixo; antes sessão persistente v1.17.7, #36)
+Atualizado: 2026-12-31 (quadradinhos #40 abaixo; OJO v1.17.8, #41;
+antes sessão persistente v1.17.7, #36)
+
+## Quadradinhos copiar/colar — auditoria 2026-12-31 (#40): NÃO se aplica ao Manual
+- Regra nova do Reges: campo que precise copiar/colar ganha só
+  quadradinhos pequenos copiar/colar ao lado daquele campo; nenhum
+  botão gigante escrito.
+- Reconfirmado no head atual (v1.17.8 OJO): o Manual NÃO tem campo de
+  chave secreta de sync visível/editável (auditoria #38 segue válida).
+  Senha de login (mascarada + olho) e token de sessão/magic link
+  NUNCA copiar/mostrar — quadradinho nesses campos exporia credencial.
+- Único copiar do app: "Copiar link do Manual" no leitor (link
+  público, sem segredo), botão pequeno `secondary size=sm` — nenhum
+  botão gigante de copiar acesso/link/chave existe para trocar.
+- Conclusão: nenhuma mudança de código/versão; só este registro.
+  Login memorizado, manifest absoluto /salro-manual/ e dados intactos.
+  Reavaliar se um dia o Manual ganhar campo de chave sync visível:
+  aí nascem os quadradinhos ao lado daquele campo.
+  Rollback: reverter este commit de STATUS.
 
 ## v1.17.8 (2026-12-31) — padrão OJO do Salário aplicado ao Manual
 - Autorizado pelo Reges. Hero benefício gigante "Como faço sem errar?"
