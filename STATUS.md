@@ -4,7 +4,16 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (senha mascarada com olho v1.17.6)
+Atualizado: 2026-12-31 (manifest start_url absoluto, atalho sem 404, #34)
+
+## Manifest 404 (2026-12-31, #34)
+- Ícone novo abria 404 igual Meu IR: manifest raiz+public com
+  start_url ./index.html, scope ./ e ícones relativos; Vite emite
+  manifest em assets/ e iOS resolve dentro de assets/.
+- Correção: start_url e scope /salro-manual/, ícones absolutos
+  /salro-manual/icon-*, index linka /salro-manual/manifest.webmanifest;
+  teste test/manifest-start-url.test.js. Dados/login/preço/checkout
+  intactos. Rollback: reverter merge desta correção.
 
 ## v1.17.6 (2026-12-31) — senha mascarada com olho
 - Auditoria: senha de login e senha nova já eram `type=password`, mas
