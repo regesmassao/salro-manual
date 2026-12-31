@@ -4,7 +4,20 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (ícone escuro papel claro v1.17.5)
+Atualizado: 2026-12-31 (senha mascarada com olho v1.17.6)
+
+## v1.17.6 (2026-12-31) — senha mascarada com olho
+- Auditoria: senha de login e senha nova já eram `type=password`, mas
+  sem olho e login com `current-password`; nenhum `console.*` em
+  produção (segredo nunca logado). Não há campo de chave/token no
+  Manual de produção (src/).
+- Correção: `SecretInput` (ui/input.tsx) nasce mascarado,
+  `autocomplete off`, olho rotulado Mostrar/Ocultar, remascara ao sair
+  do app; usado em `conta-senha` e `conta-senha-nova`. Ajuda no app
+  explica o olho. Cache SW public v2-0-2 / raiz v1-17-6; versão 1.17.6
+  (package, src/data/manual.ts, app.js legado); teste
+  `test/chave-secreta.test.js`. Dados/login/preço/checkout intactos.
+  Rollback: reverter o merge da v1.17.6.
 
 ## Estado
 - Produção: Vite/React em GitHub Pages, URL `regesmassao.github.io/salro-manual/`.

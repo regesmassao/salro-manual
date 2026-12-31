@@ -3,7 +3,7 @@ import { BookOpen, CheckSquare, Loader2, LogOut, Search } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { Input, Select, Textarea } from '@/components/ui/input';
+import { Input, SecretInput, Select, Textarea } from '@/components/ui/input';
 import { Sheet } from '@/components/ui/sheet';
 import { ABOUT_PARAGRAPHS, MOMENTS } from '@/data/manual';
 import { antiBot, contaApi, loadAccount, salroFeedback } from '@/lib/salro';
@@ -221,10 +221,9 @@ export const AccountSheet: React.FC<{
             <label htmlFor="conta-senha" className="block text-sm font-semibold text-[#2D3C57] mb-1">
               Sua senha <span className="font-normal text-[#4A5A78]">(mín. 8 caracteres)</span>
             </label>
-            <Input
+            <SecretInput
               id="conta-senha"
-              type="password"
-              autoComplete="current-password"
+              label="senha"
               placeholder="••••••••"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
@@ -266,16 +265,24 @@ export const AccountSheet: React.FC<{
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
+                autoComplete="off"
+                aria-label="Código de 6 números"
                 placeholder="123456"
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value)}
               />
-              <Input
-                type="password"
-                placeholder="Senha nova"
-                value={senhaNova}
-                onChange={(e) => setSenhaNova(e.target.value)}
-              />
+              <div>
+                <label htmlFor="conta-senha-nova" className="block text-sm font-semibold text-[#2D3C57] mb-1">
+                  Senha nova
+                </label>
+                <SecretInput
+                  id="conta-senha-nova"
+                  label="senha nova"
+                  placeholder="Senha nova"
+                  value={senhaNova}
+                  onChange={(e) => setSenhaNova(e.target.value)}
+                />
+              </div>
               <Button className="w-full" disabled={busy} onClick={handleReset}>
                 Criar senha nova e entrar
               </Button>
