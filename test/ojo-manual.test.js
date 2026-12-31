@@ -1,5 +1,5 @@
 'use strict';
-/* OJO v1.17.8: hero benefício gigante, papel #FFF8EC, acento Manual
+/* OJO v1.17.9: hero benefício gigante, papel #FFF8EC, acento Manual
    #E60012 só em detalhe (nunca valor/texto longo), atalhos/dobras,
    zero função removida. */
 const test = require('node:test');
@@ -35,9 +35,22 @@ test('atalhos grandes e dobras, zero função removida do Início', () => {
 });
 
 test('versão e caches da mesma versão; manifest absoluto intacto', () => {
-  assert.match(read('package.json'), /"version": "1\.17\.8"/);
-  assert.match(read('src/data/manual.ts'), /APP_VERSION = '1\.17\.8'/);
-  assert.match(read('public/sw.js'), /salro-manual-v2-0-4/);
+  assert.match(read('package.json'), /"version": "1\.17\.9"/);
+  assert.match(read('src/data/manual.ts'), /APP_VERSION = '1\.17\.9'/);
+  assert.match(read('public/sw.js'), /salro-manual-v2-0-5/);
   assert.match(read('index.html'), /href="\/salro-manual\/manifest\.webmanifest"/);
   assert.match(read('public/manifest.webmanifest'), /"start_url": "\/salro-manual\/"/);
+});
+
+test('v1.17.9 sem creme/bege: papel claro, marinho, dourado pouco, vermelho detalhe', () => {
+  for (const creme of ['#FBE5BF', '#F6ECD8', '#E3D9C4']) {
+    assert.ok(!css.includes(creme), 'creme/bege voltou no CSS: ' + creme);
+    assert.ok(!home.includes(creme), 'creme/bege voltou no Início: ' + creme);
+  }
+  assert.match(css, /--color-paper: #FFF8EC/);
+  assert.match(css, /--color-navy: #091835/);
+  assert.match(css, /--color-gold: #C9A227/);
+  assert.match(css, /--color-crimson: #E60012/);
+  assert.match(css, /--secondary: #EEF3FA/);
+  assert.match(css, /--border: #D9E2F0/);
 });

@@ -4,8 +4,26 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (quadradinhos #40 abaixo; OJO v1.17.8, #41;
-antes sessão persistente v1.17.7, #36)
+Atualizado: 2026-12-31 (papel claro v1.17.9 abaixo; quadradinhos #40;
+OJO v1.17.8, #41; antes sessão persistente v1.17.7, #36)
+
+## v1.17.9 (2026-12-31) — Manual sem creme: papel claro padrão catálogo
+- Reges apontou: cor do Manual ainda constava creme; padrão é papel
+  claro. Auditoria: fundo já era #FFF8EC (OJO), mas secundário/muted
+  #F6ECD8 e bordas #E3D9C4 puxavam bege/creme lavado (descartado no
+  catálogo de ideias). Correção: papel claro #FFF8EC dominante,
+  marinho #091835 médio, dourado #C9A227 só filete/detalhe, vermelho
+  Japão #E60012 só detalhe/foco; secundário #EEF3FA e bordas
+  #D9E2F0 (azul-marinho clarinho). Zero função removida; preço/
+  checkout/login/dados intactos.
+- Auditoria cores catálogo (2026-12-31, código local mais recente):
+  Salário/Recibos/Vendas papel claro com resíduo creme pequeno;
+  Meu IR e Central ainda têm mais #FBE5BF em detalhe/logo — corrigir
+  nas próximas versões naturais, um por vez; site atual escuro
+  (preto/cinza), fora do papel claro — decisão do Reges pendente.
+- Cache SW public v2-0-5 / raiz v1-17-9; teste test/ojo-manual.test.js
+  barra creme/bege voltar. Rollback: reverter merge v1.17.9.
+- Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone).
 
 ## Quadradinhos copiar/colar — auditoria 2026-12-31 (#40): NÃO se aplica ao Manual
 - Regra nova do Reges: campo que precise copiar/colar ganha só

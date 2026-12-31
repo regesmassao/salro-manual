@@ -5,7 +5,7 @@
   --color-navy-hover: #16305f;
   --color-paper: #FFF8EC;
   --color-surface: #FFFDF7;
-  --color-hairline: #E3D9C4;
+  --color-hairline: #D9E2F0;
   --color-gold: #C9A227;
   --color-crimson: #E60012;
   --color-crimson-hover: #B8000E;
@@ -51,15 +51,15 @@
   --popover-foreground: #1B2A4A;
   --primary: #091835;
   --primary-foreground: #FFFFFF;
-  --secondary: #F6ECD8;
+  --secondary: #EEF3FA;
   --secondary-foreground: #091835;
-  --muted: #F6ECD8;
+  --muted: #EEF3FA;
   --muted-foreground: #2D3C57;
   --accent: #E60012;
   --accent-foreground: #FFFFFF;
   --destructive: #B42318;
   --destructive-foreground: #FFFFFF;
-  --border: #E3D9C4;
+  --border: #D9E2F0;
   --input: #CFD9E8;
   --ring: #E60012;
   --radius: 0.875rem;
