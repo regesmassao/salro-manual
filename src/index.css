@@ -3,8 +3,8 @@
 @theme inline {
   --color-navy: #091835;
   --color-navy-hover: #16305f;
-  --color-paper: #FFF8EC;
-  --color-surface: #FFFDF7;
+  --color-paper: #FFFCF5;
+  --color-surface: #FFFFFF;
   --color-hairline: #D9E2F0;
   --color-gold: #C9A227;
   --color-crimson: #E60012;
@@ -43,11 +43,11 @@
 }
 
 :root {
-  --background: #FFF8EC;
+  --background: #FFFCF5;
   --foreground: #1B2A4A;
-  --card: #FFFDF7;
+  --card: #FFFFFF;
   --card-foreground: #1B2A4A;
-  --popover: #FFFDF7;
+  --popover: #FFFFFF;
   --popover-foreground: #1B2A4A;
   --primary: #091835;
   --primary-foreground: #FFFFFF;
@@ -279,8 +279,7 @@
   }
 
   [class~="bg-[#F7F9FC]"],
-  [class~="bg-[#FFF8EC]"],
-  [class~="bg-[#FFFDF7]"],
+  [class~="bg-[#FFFCF5]"],
   [class~="bg-[#FCFDFE]"] {
     background-color: var(--color-paper);
   }

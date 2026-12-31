@@ -4,8 +4,25 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (papel claro v1.17.9 abaixo; quadradinhos #40;
-OJO v1.17.8, #41; antes sessão persistente v1.17.7, #36)
+Atualizado: 2026-12-31 (papel quase branco quente v1.17.10 abaixo;
+papel claro v1.17.9; quadradinhos #40; OJO v1.17.8, #41)
+
+## v1.17.10 (2026-12-31) — papel quase branco quente, sem bege
+- Reges apontou: o papel #FFF8EC da v1.17.9 ainda parecia bege.
+  Correção: papel quase branco quente #FFFCF5 dominante (fundo,
+  theme-color e telas do App), superfície/cartão branco #FFFFFF;
+  resíduo bege removido (#FFF8EC, #FFFDF7 e #FFF7E8 fora de
+  src/index/App/Início). Sem grade/textura/gradiente no CSS de
+  produção (src/index.css). Marinho #091835 médio, dourado #C9A227
+  só filete/detalhe, vermelho Japão #E60012 só detalhe/foco.
+  Zero função removida; preço R$ 197/checkout/login/dados intactos
+  (nenhum arquivo de preço, checkout ou login foi alterado).
+- Manual dos apps atualizado na mesma versão (capítulo Manual,
+  nota v1.17.10). Cache SW public v2-0-6 / raiz v1-17-10; teste
+  test/ojo-manual.test.js barra bege (#FFF8EC/#FBE5BF/#F6ECD8/
+  #E3D9C4/#FFFDF7/#FFF7E8) e grade/gradiente de voltar.
+  Rollback: reverter merge v1.17.10 (volta v1.17.9).
+- Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone).
 
 ## v1.17.9 (2026-12-31) — Manual sem creme: papel claro padrão catálogo
 - Reges apontou: cor do Manual ainda constava creme; padrão é papel
