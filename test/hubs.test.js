@@ -13,7 +13,7 @@ const HUBS = ["index.html", "app.js", "styles.css", "manifest.webmanifest", "con
    referência a um deles resolve se o payload existir. */
 const gerados = new Set(Object.keys(JSON.parse(
   fs.readFileSync(path.join(raiz, 'scripts/icones-base64.json'), 'utf8'))));
-const existe = (p) => fs.existsSync(path.join(raiz, p)) || gerados.has(path.basename(p));
+const existe = (p) => { const limpo = String(p).replace(/^\/salro-manual\//, ''); return fs.existsSync(path.join(raiz, limpo)) || fs.existsSync(path.join(raiz, 'public', limpo)) || gerados.has(path.basename(limpo)); };
 
 test('hubs Manual: arquivos centrais existem e nao estao vazios', () => {
   for (const h of HUBS) {

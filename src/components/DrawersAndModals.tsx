@@ -143,7 +143,10 @@ export const AccountSheet: React.FC<{
         {account && (
           <div className="rounded-xl border border-[#D9E2F0] bg-[#F7F9FC] p-4 space-y-3">
             <p className="text-[0.9375rem] text-[#1B2A4A] leading-relaxed">
-              Você está na conta <strong className="text-[#091835]">{account.email}</strong>.
+              Você já está conectado neste aparelho como{' '}
+              <strong className="text-[#091835]">{account.email}</strong> — não precisa
+              entrar de novo ao abrir pelo ícone. O login fica memorizado aqui até
+              você tocar em sair.
               {unlocked
                 ? ' Manual completo liberado pela sua compra — sem código.'
                 : ' Seu progresso é guardado automaticamente na sua conta.'}
@@ -155,6 +158,8 @@ export const AccountSheet: React.FC<{
           </div>
         )}
 
+        {!account && (
+        <>
         <div className="space-y-3.5">
           <h3 className="text-base font-bold text-[#091835]">1. Entrar por link (para contas já confirmadas)</h3>
           <p className="text-sm text-[#2D3C57] leading-relaxed">
@@ -224,6 +229,7 @@ export const AccountSheet: React.FC<{
             <SecretInput
               id="conta-senha"
               label="senha"
+              autoComplete="current-password"
               placeholder="••••••••"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
@@ -278,6 +284,7 @@ export const AccountSheet: React.FC<{
                 <SecretInput
                   id="conta-senha-nova"
                   label="senha nova"
+                  autoComplete="new-password"
                   placeholder="Senha nova"
                   value={senhaNova}
                   onChange={(e) => setSenhaNova(e.target.value)}
@@ -291,6 +298,8 @@ export const AccountSheet: React.FC<{
 
           {msg && <p className="text-sm font-medium text-[#1B2A4A]">{msg}</p>}
         </div>
+        </>
+        )}
       </div>
     </Sheet>
   );

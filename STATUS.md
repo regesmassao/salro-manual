@@ -4,7 +4,24 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (manifest start_url absoluto, atalho sem 404, #34)
+Atualizado: 2026-12-31 (sessão persistente v1.17.7, #36)
+
+## v1.17.7 (2026-12-31) — sessão memorizada, login só primeira vez (#36)
+- Reges: ícone pedia login/senha toda vez. Auditoria: token já ficava
+  em localStorage (sm-conta, armazenamento do ícone PWA é separado da
+  aba do Safari — entrar no Safari não loga o ícone), Worker sessão
+  30 dias/rotação 7 dias, mas MAX_SESSOES=5 derrubava sessões antigas,
+  rotação apagava token antigo sem carência, tela da conta mostrava
+  formulário mesmo conectado e autocomplete=off impedia o iPhone de
+  guardar a senha.
+- Cliente: conta conectada não mostra formulário (só conectado+sair),
+  login current-password/senha nova new-password p/ Senhas do iPhone,
+  loadAccount valida token+e-mail, saveAccount pede armazenamento
+  persistente, ajuda explica login memorizado. Senha nunca guardada.
+  Cache SW public v2-0-3 / raiz v1-17-7; teste
+  test/sessao-persistente.test.js.
+- Worker salro-auth: sessão longa revogável (ver repo salro-auth).
+  Rollback cliente: reverter merge v1.17.7.
 
 ## Manifest 404 (2026-12-31, #34)
 - Ícone novo abria 404 igual Meu IR: manifest raiz+public com

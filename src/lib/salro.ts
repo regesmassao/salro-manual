@@ -103,10 +103,34 @@ export function saveConn(conn: BridgeConn): void {
 export function loadAccount(): AccountSession | null {
   try {
     const raw = localStorage.getItem(LS_CONTA);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AccountSession>;
+    /* Sessão memorizada neste aparelho (ícone PWA tem armazenamento
+       próprio, separado da aba do Safari): só aceita token+e-mail
+       válidos; senha nunca é guardada. */
+    if (typeof parsed.token === 'string' && parsed.token.length >= 20 &&
+        typeof parsed.email === 'string' && parsed.email.includes('@')) {
+      return { token: parsed.token, email: parsed.email };
+    }
+    return null;
   } catch {
     /* sessão local inválida */
     return null;
+  }
+}
+
+/* Pede ao navegador para não apagar o armazenamento do app instalado
+   (iOS pode limpar dados de site pouco usado). Sem promessa: se o
+   sistema negar, a sessão segue no localStorage como antes. */
+export function pedirArmazenamentoPersistente(): void {
+  try {
+    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+      void navigator.storage.persist().catch(() => {
+        /* negado/indisponível: sessão continua salva neste aparelho */
+      });
+    }
+  } catch {
+    /* armazenamento persistente indisponível neste navegador */
   }
 }
 
@@ -115,6 +139,7 @@ export function saveAccount(session: AccountSession | null): void {
     if (session) {
       localStorage.setItem(LS_CONTA, JSON.stringify(session));
       localStorage.setItem(LS_ULTIMO_ACESSO, 'email');
+      pedirArmazenamentoPersistente();
     } else {
       localStorage.removeItem(LS_CONTA);
     }
@@ -169,7 +194,9 @@ export async function contaApi(
   });
   const d = (await r.json().catch(() => ({}))) as Record<string, unknown>;
   if (!r.ok) {
-    throw new Error(String(d.erro || 'Não deu agora. Tente de novo daqui a pouco.'));
+    const erro = new Error(String(d.erro || 'Não deu agora. Tente de novo daqui a pouco.')) as Error & { status?: number };
+    erro.status = r.status;
+    throw erro;
   }
   if (typeof d.tokenNovo === 'string' && c?.email) {
     const updated = { token: d.tokenNovo, email: c.email };
