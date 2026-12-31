@@ -167,10 +167,11 @@ export const BottomNav: React.FC<{
   </nav>
 );
 
-export const AppFooter: React.FC<{ versionText: string; onOpenTerms?: () => void }> = ({
-  versionText,
-  onOpenTerms,
-}) => (
+export const AppFooter: React.FC<{
+  versionText: string;
+  onOpenTerms?: () => void;
+  onOpenSupport?: () => void;
+}> = ({ versionText, onOpenTerms, onOpenSupport }) => (
   <footer className="mt-12 rounded-2xl bg-[#091835] border-t-[3px] border-[#C9A227] px-6 py-8 text-center text-white">
     <div className="flex flex-col items-center gap-3">
       <BrandMark tone="light" size="md" />
@@ -179,11 +180,20 @@ export const AppFooter: React.FC<{ versionText: string; onOpenTerms?: () => void
       </p>
       <div className="flex w-full flex-col items-center gap-y-2 text-sm text-[#E2E8F5] tabular-nums lg:flex-row lg:flex-wrap lg:justify-center lg:gap-x-4 lg:gap-y-1">
         <span className="max-w-full leading-relaxed">{versionText}</span>
+        {onOpenSupport && (
+          <button
+            type="button"
+            onClick={onOpenSupport}
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-2 font-semibold text-white underline underline-offset-4 hover:bg-white/10 active:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
+          >
+            Falar com o suporte
+          </button>
+        )}
         {onOpenTerms && (
           <button
             type="button"
             onClick={onOpenTerms}
-            className="whitespace-nowrap underline-offset-4 hover:underline hover:text-white cursor-pointer"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-2 underline-offset-4 hover:underline hover:text-white active:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
           >
             Termos e privacidade
           </button>

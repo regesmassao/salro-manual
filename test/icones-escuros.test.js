@@ -67,17 +67,17 @@ test('index aponta apple-touch 180 e favicon novos', () => {
 });
 
 test('cache do service worker subiu e lista os ícones novos', () => {
-  assert.match(ler('public/sw.js'), /salro-manual-v2-0-8/);
-  assert.match(ler('sw.js'), /salro-manual-v1-17-12/);
+  assert.match(ler('public/sw.js'), /salro-manual-v2-0-9/);
+  assert.match(ler('sw.js'), /salro-manual-v1-17-13/);
   for (const p of ['public/sw.js', 'sw.js']) {
     assert.match(ler(p), /icon-maskable-512\.png\?v=1175/, p);
   }
 });
 
-test('versão 1.17.12 consistente (package, app e legado)', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '1.17.12');
-  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.12'/);
-  assert.match(ler('app.js'), /APP_VERSION = '1\.17\.12'/);
+test('versão 1.17.13 consistente (package, app e legado)', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '1.17.13');
+  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.13'/);
+  assert.match(ler('app.js'), /APP_VERSION = '1\.17\.13'/);
 });
 
 test('icon.svg (public e raiz iguais) embute o mesmo PNG 512 do payload', () => {
