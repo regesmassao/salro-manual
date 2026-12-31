@@ -1,6 +1,6 @@
 {
   "name": "salro-manual",
-  "version": "1.17.5",
+  "version": "1.17.6",
   "private": true,
   "description": "Salro Manual — Brasileiro no Japão (PWA)",
   "main": "server.js",
