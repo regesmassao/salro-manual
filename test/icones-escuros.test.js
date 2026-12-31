@@ -54,7 +54,7 @@ test('manifest (public e raiz iguais) declara any + maskable escuros', () => {
     assert.ok(chaves.includes(c), `manifest sem ${c}`);
   }
   for (const i of m.icons) {
-    const arquivo = i.src.split('?')[0];
+    const arquivo = i.src.split('?')[0].replace(/^\/salro-manual\//, '');
     assert.ok(payload[arquivo] || fs.existsSync(path.join(raiz, 'public', arquivo)),
       `manifest aponta para ${arquivo} sem payload nem arquivo`);
   }
@@ -67,17 +67,17 @@ test('index aponta apple-touch 180 e favicon novos', () => {
 });
 
 test('cache do service worker subiu e lista os ícones novos', () => {
-  assert.match(ler('public/sw.js'), /salro-manual-v2-0-2/);
-  assert.match(ler('sw.js'), /salro-manual-v1-17-6/);
+  assert.match(ler('public/sw.js'), /salro-manual-v2-0-3/);
+  assert.match(ler('sw.js'), /salro-manual-v1-17-7/);
   for (const p of ['public/sw.js', 'sw.js']) {
     assert.match(ler(p), /icon-maskable-512\.png\?v=1175/, p);
   }
 });
 
-test('versão 1.17.6 consistente (package, app e legado)', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '1.17.6');
-  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.6'/);
-  assert.match(ler('app.js'), /APP_VERSION = '1\.17\.6'/);
+test('versão 1.17.7 consistente (package, app e legado)', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '1.17.7');
+  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.7'/);
+  assert.match(ler('app.js'), /APP_VERSION = '1\.17\.7'/);
 });
 
 test('icon.svg (public e raiz iguais) embute o mesmo PNG 512 do payload', () => {

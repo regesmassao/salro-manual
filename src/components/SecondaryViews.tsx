@@ -349,7 +349,7 @@ export const SettingsView: React.FC<{
           <h2 className="text-base font-bold text-[#091835]">Guardar seu progresso</h2>
         </div>
         <p className="text-[0.9375rem] text-[#2D3C57] leading-relaxed">
-          Sem conta, tudo fica salvo só neste celular. Quando você entra com seu e-mail, suas leituras, checklists e favoritos ficam guardados para voltar se você trocar de celular. Se entrar com senha, ela nasce mascarada (bolinhas), com botão Mostrar/Ocultar ao lado do campo — toque só para conferir.
+          Sem conta, tudo fica salvo só neste celular. Quando você entra com seu e-mail, suas leituras, checklists e favoritos ficam guardados para voltar se você trocar de celular. Se entrar com senha, ela nasce mascarada (bolinhas), com botão Mostrar/Ocultar ao lado do campo — toque só para conferir. Depois de entrar uma vez neste aparelho, o login fica memorizado: abrir pelo ícone não pede senha de novo, até você tocar em sair na sua conta. A senha nunca fica guardada no app.
         </p>
         <div className="pt-1">
           <Button variant="outline" size="lg" className="min-h-[48px]" onClick={onOpenAccount}>

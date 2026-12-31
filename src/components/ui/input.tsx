@@ -18,9 +18,12 @@ export const Input = React.forwardRef<
 ));
 Input.displayName = 'Input';
 
-/* Campo de segredo (chave/token/senha): nasce mascarado (type=password),
-   autocomplete desligado e olho rotulado mostrar/ocultar. O valor nunca é
-   logado; ao sair do app (visibilitychange) volta a mascarar sozinho. */
+/* Campo de segredo (chave/token/senha): nasce mascarado (type=password)
+   e olho rotulado mostrar/ocultar. O valor nunca é logado; ao sair do
+   app (visibilitychange) volta a mascarar sozinho. Autocomplete padrão
+   desligado (chave/token); senha de login passa current-password e
+   senha nova new-password para o iPhone guardar no Senhas/Face ID —
+   a senha nunca fica guardada pelo app. */
 export function SecretInput({
   id,
   label,
@@ -41,7 +44,7 @@ export function SecretInput({
         {...props}
         id={id}
         type={show ? 'text' : 'password'}
-        autoComplete="off"
+        autoComplete={props.autoComplete || 'off'}
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
