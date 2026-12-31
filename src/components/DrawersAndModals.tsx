@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, CheckSquare, Loader2, LogOut, Search } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { GoogleEntrar } from '@/components/GoogleEntrar';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input, SecretInput, Select, Textarea } from '@/components/ui/input';
@@ -14,7 +15,7 @@ export const AccountSheet: React.FC<{
   onOpenChange: (open: boolean) => void;
   account: AccountSession | null;
   unlocked: boolean;
-  onLoggedIn: (session: AccountSession, msg: string) => void;
+  onLoggedIn: (session: AccountSession, msg: string, liberados?: string[]) => void;
   onLoggedOut: () => void;
 }> = ({ open, onOpenChange, account, unlocked, onLoggedIn, onLoggedOut }) => {
   const [linkEmail, setLinkEmail] = React.useState('');
@@ -177,15 +178,19 @@ export const AccountSheet: React.FC<{
               placeholder="voce@exemplo.com"
               value={linkEmail}
               onChange={(e) => setLinkEmail(e.target.value)}
-              className="h-[52px] text-[1rem]"
+              className="h-[56px] text-[1rem]"
             />
           </div>
-          <Button size="lg" className="w-full min-h-[52px] text-[0.9688rem] font-bold" disabled={linkBusy} onClick={handleMagicLink}>
+          <Button size="lg" className="w-full min-h-[56px] text-[0.9688rem] font-bold" disabled={linkBusy} onClick={handleMagicLink}>
             {linkBusy && <Loader2 className="h-4 w-4 animate-spin" />}
             Receber link de entrada no e-mail
           </Button>
           {linkMsg && <p className="text-sm font-medium text-[#1B2A4A] leading-relaxed">{linkMsg}</p>}
         </div>
+
+        {/* Opção extra: só aparece se o servidor ligar o Google
+            (enabled + clientId). O link no e-mail acima é o principal. */}
+        <GoogleEntrar onLoggedIn={onLoggedIn} />
 
         <div className="relative flex items-center py-1">
           <div className="flex-grow border-t border-[#E6ECF5]" />
@@ -194,7 +199,7 @@ export const AccountSheet: React.FC<{
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-[#091835]">2. Criar conta ou entrar com senha</h3>
+          <h3 className="text-sm font-bold text-[#091835]">Outra opção: criar conta ou entrar com senha</h3>
           <p className="text-sm text-[#2D3C57] leading-relaxed">
             Primeiro acesso? Use o mesmo e-mail da compra, toque em “Criar conta grátis” e confirme o endereço pelo link enviado. Se já tem senha, informe-a aqui para entrar.
           </p>

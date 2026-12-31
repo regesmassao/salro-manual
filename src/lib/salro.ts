@@ -16,6 +16,8 @@ export const SALRO_AUTH = 'https://salro-auth.salro.workers.dev';
 const ROTAS_AUTH_PUBLICAS = new Set([
   '/conta/criar',
   '/conta/entrar',
+  '/conta/google',
+  '/conta/google/config',
   '/conta/link-magico/pedir',
   '/conta/link-magico/confirmar',
   '/senha/esqueci',
