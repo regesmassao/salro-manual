@@ -8,7 +8,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const raiz = path.join(__dirname, '..');
 const HUBS = ["index.html", "app.js", "styles.css", "manifest.webmanifest", "content/book.json", "content/problemas.json"];
-const existe = (p) => fs.existsSync(path.join(raiz, p));
+/* Ícones PNG nascem no build a partir de scripts/icones-base64.json
+   (conector GitHub só sobe texto; ver scripts/gerar-icones.mjs, #30):
+   referência a um deles resolve se o payload existir. */
+const gerados = new Set(Object.keys(JSON.parse(
+  fs.readFileSync(path.join(raiz, 'scripts/icones-base64.json'), 'utf8'))));
+const existe = (p) => fs.existsSync(path.join(raiz, p)) || gerados.has(path.basename(p));
 
 test('hubs Manual: arquivos centrais existem e nao estao vazios', () => {
   for (const h of HUBS) {

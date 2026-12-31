@@ -7,7 +7,7 @@ import type {
   ViewName,
 } from '@/types';
 
-export const APP_VERSION = '1.17.4';
+export const APP_VERSION = '1.17.5';
 export const FREE_CHECKLIST = 'embarcar';
 
 export interface MomentDef {
