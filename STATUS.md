@@ -4,16 +4,19 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2027-01-01 (Sentry preparado no Manual; v1.17.14 abaixo)
+Atualizado: 2027-01-01 (Sentry ligado no Manual; v1.17.14 abaixo)
 
 ## v1.17.14 (2027-01-01) — Sentry monitorar erros, privacidade primeiro
 - Aprovado pelo Reges: instalar Sentry começando pelo Manual. SDK
   `@sentry/react` 11.30.0 instalado e tela de falha simples
   ("Algo travou por aqui" + abrir de novo) no ErrorBoundary.
-- **Desligado até existir DSN válido**: sem `VITE_SENTRY_DSN` nenhum
-  erro sai do aparelho e nenhum DSN foi inventado. O build do Pages lê
-  a variável pública do repositório `VITE_SENTRY_DSN` (DSN só envia
-  erros, não lê dados; nunca colocar auth token no repo/app).
+- **Ligado em 2027-01-01**: organização Sentry `salro-x0` (EU),
+  projeto React `salro-manual`, plano grátis. DSN público gravado
+  como padrão no código (só envia erros, não lê dados nem entra na
+  conta; `VITE_SENTRY_DSN` pode sobrescrever; nunca auth token).
+  Erro de teste aceito pela ingestão EU: evento
+  `f51916fbcdbf42008a4c69f175027658`, release
+  `salro-manual@1.17.14`, sem dado pessoal/valor.
 - Privacidade: `dataCollection` todo desligado (usuário/IP inferido,
   cookies, cabeçalhos, corpos, query params, variáveis de stack e
   linhas de contexto), sem breadcrumbs/replay/tracing/feedback e
@@ -25,13 +28,10 @@ Atualizado: 2027-01-01 (Sentry preparado no Manual; v1.17.14 abaixo)
   checkout, login, Etapa 1 e dados intactos; zero função removida.
 - Cache SW public v2-0-10 / raiz v1-17-14; teste
   test/sentry-privacidade.test.js. Rollback: reverter merge v1.17.14
-  (volta v1.17.13) ou apagar a variável `VITE_SENTRY_DSN` e
-  republicar para desligar na hora sem mexer no app.
-- Falta dono: criar conta/organização Sentry com a conta Google dele,
-  projeto React `salro-manual`, copiar só o DSN público para a
-  variável do repositório e conferir um erro de teste no painel.
-  Depois: iPhone fechar/reabrir pelo ícone e site Atualizações com a
-  versão final na mesma entrega da publicação.
+  (volta v1.17.13) ou remover/trocar o DSN padrão e republicar.
+- Falta: Reges conferir o erro de teste no painel Sentry e fechar/
+  reabrir o Manual pelo ícone no iPhone confirmando v1.17.14.
+  Site Atualizações atualizado na mesma entrega da publicação.
 
 ## Auditoria 2026-12-31 — isotipo no meio do rodapé (padrão de referência)
 - Pedido do Reges: isotipo no meio em todos os rodapés, padrão do Manual.

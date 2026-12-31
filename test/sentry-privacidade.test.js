@@ -1,6 +1,6 @@
 'use strict';
 /* Sentry v1.17.14: erro técnico limpo, sem dado pessoal nem valor.
-   Sem DSN válido o monitoramento fica desligado; nenhum DSN inventado. */
+   DSN público do projeto EU ligado; sem DSN válido fica desligado. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -73,8 +73,9 @@ test('configuração: coleta desligada, sem replay/tracing e CSP só ingestão',
   const html = ler('index.html');
   assert.match(html, /https:\/\/\*\.ingest\.sentry\.io/);
   assert.match(html, /https:\/\/\*\.ingest\.us\.sentry\.io/);
-  const workflow = ler('.github/workflows/pages.yml');
-  assert.match(workflow, /VITE_SENTRY_DSN: \$\{\{ vars\.VITE_SENTRY_DSN \}\}/);
+  assert.match(html, /https:\/\/\*\.ingest\.de\.sentry\.io/);
+  assert.match(sentry, /ingest\.de\.sentry\.io\/4512697228066896/);
+  assert.match(sentry, /VITE_SENTRY_DSN \|\| DSN_PADRAO/);
 });
 
 test('tela de falha simples e privacidade explicada ao cliente', () => {

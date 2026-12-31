@@ -2,12 +2,16 @@ import type * as SentryReact from '@sentry/react';
 import { APP_VERSION } from '@/data/manual';
 import { limparEventoSentry, sentryDsnValido } from './sentry-privacy.mjs';
 
-const dsn = sentryDsnValido(import.meta.env.VITE_SENTRY_DSN);
+// DSN público do projeto salro-manual (organização salro-x0, EU).
+// Ele só envia erros; não lê dados nem entra na conta. Nunca auth token.
+const DSN_PADRAO =
+  'https://c5919a48c71a8c7dc214d940a1fd4735@o4512697226297344.ingest.de.sentry.io/4512697228066896';
+const dsn = sentryDsnValido(import.meta.env.VITE_SENTRY_DSN || DSN_PADRAO);
 let sentryPromise: Promise<typeof SentryReact> | null = null;
 
 /**
- * Monitoramento de erros do Manual, desligado até existir um DSN válido.
- * O SDK só é baixado quando há DSN. Só sai o erro técnico limpo: sem
+ * Monitoramento de erros do Manual ligado no projeto salro-manual (EU).
+ * O SDK só é baixado quando há DSN válido. Só sai o erro técnico limpo: sem
  * usuário, IP inferido, cookies, cabeçalhos, corpo de requisição,
  * parâmetros de URL, breadcrumbs, replay ou tracing.
  */
