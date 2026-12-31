@@ -795,7 +795,7 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFF8EC] px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFFCF5] px-6 text-center">
         <BrandMark tone="navy" size="md" />
         <h1 className="mt-5 text-xl font-bold text-[#091835]">
           Não deu para abrir o manual
@@ -812,7 +812,7 @@ export default function App() {
 
   if (!book) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFF8EC] px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFFCF5] px-6 text-center">
         <BrandMark tone="navy" size="md" />
         <p className="mt-4 text-sm font-medium text-[#2D3C57]">Abrindo o manual…</p>
       </div>
@@ -821,7 +821,7 @@ export default function App() {
 
   return (
     <div
-      className="flex min-h-screen flex-col bg-[#FFF8EC] text-[#1B2A4A]"
+      className="flex min-h-screen flex-col bg-[#FFFCF5] text-[#1B2A4A]"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -848,7 +848,7 @@ export default function App() {
         {paidContentError && (
           <div
             role="alert"
-            className="mb-5 rounded-2xl border border-[#B45309]/40 bg-[#FFF7E8] p-4 text-[#5C3A08]"
+            className="mb-5 rounded-2xl border border-[#B45309]/40 bg-[#FFFCF5] p-4 text-[#5C3A08]"
           >
             <p className="text-sm font-bold">Conteúdo completo não carregou</p>
             <p className="mt-1 text-sm leading-relaxed">{paidContentError}</p>

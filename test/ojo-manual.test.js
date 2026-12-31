@@ -1,5 +1,6 @@
 'use strict';
-/* OJO v1.17.9: hero benefício gigante, papel #FFF8EC, acento Manual
+/* OJO v1.17.10: hero benefício gigante, papel quase branco quente
+   #FFFCF5 (o #FFF8EC parecia bege), acento Manual
    #E60012 só em detalhe (nunca valor/texto longo), atalhos/dobras,
    zero função removida. */
 const test = require('node:test');
@@ -17,8 +18,8 @@ test('hero gigante abre pela cabeça do usuário: Etapa 1 primeiro', () => {
   assert.ok(home.indexOf('Como faço sem errar?') < home.indexOf('Atalhos do Manual'));
 });
 
-test('papel claro #FFF8EC + fonte maior; acento não pinta preço', () => {
-  assert.match(css, /--background: #FFF8EC/);
+test('papel quase branco quente #FFFCF5 + fonte maior; acento não pinta preço', () => {
+  assert.match(css, /--background: #FFFCF5/);
   assert.match(css, /html\[data-font-size="normal"\] \{\s*font-size: 17px/);
   const locked = read('src/components/LockedAccessDialog.tsx');
   assert.match(locked, /text-2xl font-bold text-\[#091835\]">R\$ 197,00/);
@@ -35,19 +36,27 @@ test('atalhos grandes e dobras, zero função removida do Início', () => {
 });
 
 test('versão e caches da mesma versão; manifest absoluto intacto', () => {
-  assert.match(read('package.json'), /"version": "1\.17\.9"/);
-  assert.match(read('src/data/manual.ts'), /APP_VERSION = '1\.17\.9'/);
-  assert.match(read('public/sw.js'), /salro-manual-v2-0-5/);
+  assert.match(read('package.json'), /"version": "1\.17\.10"/);
+  assert.match(read('src/data/manual.ts'), /APP_VERSION = '1\.17\.10'/);
+  assert.match(read('public/sw.js'), /salro-manual-v2-0-6/);
   assert.match(read('index.html'), /href="\/salro-manual\/manifest\.webmanifest"/);
   assert.match(read('public/manifest.webmanifest'), /"start_url": "\/salro-manual\/"/);
 });
 
-test('v1.17.9 sem creme/bege: papel claro, marinho, dourado pouco, vermelho detalhe', () => {
-  for (const creme of ['#FBE5BF', '#F6ECD8', '#E3D9C4']) {
-    assert.ok(!css.includes(creme), 'creme/bege voltou no CSS: ' + creme);
-    assert.ok(!home.includes(creme), 'creme/bege voltou no Início: ' + creme);
+test('v1.17.10 sem bege/grade: papel quase branco, marinho, dourado pouco, vermelho detalhe', () => {
+  const app = read('src/App.tsx');
+  const indexHtml = read('index.html');
+  for (const bege of ['#FFF8EC', '#FBE5BF', '#F6ECD8', '#E3D9C4', '#FFFDF7', '#FFF7E8']) {
+    assert.ok(!css.includes(bege), 'bege voltou no CSS: ' + bege);
+    assert.ok(!home.includes(bege), 'bege voltou no Início: ' + bege);
+    assert.ok(!app.includes(bege), 'bege voltou no App: ' + bege);
+    assert.ok(!indexHtml.includes(bege), 'bege voltou no index: ' + bege);
   }
-  assert.match(css, /--color-paper: #FFF8EC/);
+  assert.doesNotMatch(css, /background-image|linear-gradient|radial-gradient/);
+  assert.match(css, /--color-paper: #FFFCF5/);
+  assert.match(css, /--color-surface: #FFFFFF/);
+  assert.match(app, /bg-\[#FFFCF5\]/);
+  assert.match(indexHtml, /theme-color" media="\(prefers-color-scheme: light\)" content="#FFFCF5"/);
   assert.match(css, /--color-navy: #091835/);
   assert.match(css, /--color-gold: #C9A227/);
   assert.match(css, /--color-crimson: #E60012/);

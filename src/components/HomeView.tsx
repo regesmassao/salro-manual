@@ -138,7 +138,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     <div className="space-y-6 sm:space-y-8 animate-salro-enter">
       {/* ===== Hero Split (Desktop 12-col / Mobile stacked) ===== */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border-2 border-[#091835] bg-[#FFFDF7] p-6 sm:p-8 lg:p-10">
+        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border-2 border-[#091835] bg-white p-6 sm:p-8 lg:p-10">
           <div>
             <p className="flex items-center gap-2 text-base font-bold tracking-wide text-[#091835]">
               <span className="h-3 w-3 rounded-full bg-[#E60012]" aria-hidden="true" />
@@ -285,7 +285,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             key={a.label}
             type="button"
             onClick={a.action}
-            className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl border-2 border-[#D9E2F0] bg-[#FFFDF7] p-4 text-left transition-colors hover:border-[#091835] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
+            className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl border-2 border-[#D9E2F0] bg-white p-4 text-left transition-colors hover:border-[#091835] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012]"
           >
             <a.icon className="h-7 w-7 text-[#091835]" aria-hidden="true" />
             <span>
@@ -416,7 +416,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* ===== Moment Windows (dobra) ===== */}
-      <details className="rounded-3xl border border-[#D9E2F0] bg-[#FFFDF7] p-5 sm:p-6">
+      <details className="rounded-3xl border border-[#D9E2F0] bg-white p-5 sm:p-6">
         <summary className="flex min-h-[56px] cursor-pointer items-center text-xl font-bold text-[#091835]">Momentos da jornada — toque para abrir</summary>
       <section className="mt-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-4">
@@ -537,7 +537,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </details>
 
       {/* ===== Common Problems (dobra) ===== */}
-      <details className="rounded-3xl border border-[#D9E2F0] bg-[#FFFDF7] p-5 sm:p-6">
+      <details className="rounded-3xl border border-[#D9E2F0] bg-white p-5 sm:p-6">
         <summary className="flex min-h-[56px] cursor-pointer items-center text-xl font-bold text-[#091835]">Problemas comuns — toque para abrir</summary>
       <section className="mt-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-4">
