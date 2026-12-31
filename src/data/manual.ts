@@ -7,7 +7,7 @@ import type {
   ViewName,
 } from '@/types';
 
-export const APP_VERSION = '1.17.13';
+export const APP_VERSION = '1.17.14';
 export const FREE_CHECKLIST = 'embarcar';
 
 export interface MomentDef {
@@ -128,10 +128,10 @@ export const TERMS_SECTIONS: { heading?: string; body: string }[] = [
   },
   {
     heading: 'Privacidade',
-    body: 'Sem conta, seu progresso fica só neste celular. Com conta, guardamos seu e-mail e seu progresso para ele voltar em outro celular. A contagem de uso do Manual é anônima: só o evento, o caminho e a versão, sem seu nome.',
+    body: 'Sem conta, seu progresso fica só neste celular. Com conta, guardamos seu e-mail e seu progresso para ele voltar em outro celular. A contagem de uso do Manual é anônima: só o evento, o caminho e a versão, sem seu nome. Quando o monitoramento de erros estiver ligado, ele envia só o erro técnico e a versão do app para corrigirmos falhas — sem seu nome, e-mail, senha, progresso ou valores.',
   },
   {
-    body: 'Ao usar este app, você concorda com estes termos. Última atualização: 4 de dezembro de 2026.',
+    body: 'Ao usar este app, você concorda com estes termos. Última atualização: 1 de janeiro de 2027.',
   },
 ];
 

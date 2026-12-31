@@ -44,10 +44,10 @@ test('nenhum console.* em produção (segredo nunca logado)', () => {
   }
 });
 
-test('versão 1.17.13 e caches novos', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '1.17.13');
-  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.13'/);
-  assert.match(ler('app.js'), /APP_VERSION = '1\.17\.13'/);
-  assert.match(ler('public/sw.js'), /salro-manual-v2-0-9/);
-  assert.match(ler('sw.js'), /salro-manual-v1-17-13/);
+test('versão 1.17.14 e caches novos', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '1.17.14');
+  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.14'/);
+  assert.match(ler('app.js'), /APP_VERSION = '1\.17\.14'/);
+  assert.match(ler('public/sw.js'), /salro-manual-v2-0-10/);
+  assert.match(ler('sw.js'), /salro-manual-v1-17-14/);
 });
