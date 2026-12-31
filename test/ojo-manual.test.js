@@ -1,5 +1,5 @@
 'use strict';
-/* OJO v1.17.10: hero benefício gigante, papel quase branco quente
+/* OJO v1.17.11: hero benefício gigante, papel quase branco quente
    #FFFCF5 (o #FFF8EC parecia bege), acento Manual
    #E60012 só em detalhe (nunca valor/texto longo), atalhos/dobras,
    zero função removida. */
@@ -36,14 +36,14 @@ test('atalhos grandes e dobras, zero função removida do Início', () => {
 });
 
 test('versão e caches da mesma versão; manifest absoluto intacto', () => {
-  assert.match(read('package.json'), /"version": "1\.17\.10"/);
-  assert.match(read('src/data/manual.ts'), /APP_VERSION = '1\.17\.10'/);
-  assert.match(read('public/sw.js'), /salro-manual-v2-0-6/);
+  assert.match(read('package.json'), /"version": "1\.17\.11"/);
+  assert.match(read('src/data/manual.ts'), /APP_VERSION = '1\.17\.11'/);
+  assert.match(read('public/sw.js'), /salro-manual-v2-0-7/);
   assert.match(read('index.html'), /href="\/salro-manual\/manifest\.webmanifest"/);
   assert.match(read('public/manifest.webmanifest'), /"start_url": "\/salro-manual\/"/);
 });
 
-test('v1.17.10 sem bege/grade: papel quase branco, marinho, dourado pouco, vermelho detalhe', () => {
+test('v1.17.11 sem bege/grade: papel quase branco, marinho, dourado pouco, vermelho detalhe', () => {
   const app = read('src/App.tsx');
   const indexHtml = read('index.html');
   for (const bege of ['#FFF8EC', '#FBE5BF', '#F6ECD8', '#E3D9C4', '#FFFDF7', '#FFF7E8']) {

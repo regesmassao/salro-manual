@@ -4,8 +4,50 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2026-12-31 (papel quase branco quente v1.17.10 abaixo;
-papel claro v1.17.9; quadradinhos #40; OJO v1.17.8, #41)
+Atualizado: 2026-12-31 (Entrar com Google v1.17.11 abaixo; papel
+quase branco quente v1.17.10; papel claro v1.17.9)
+
+## v1.17.11 (2026-12-31) — Entrar com Google como opção extra
+- Aprovado pelo Reges: Google é opção EXTRA. O caminho principal
+  continua sendo “Receber link de entrada no e-mail”, visível primeiro
+  na tela da conta; depois vem o Google (quando ligado) e depois
+  criar conta/entrar com senha. Zero função removida; preço/checkout/
+  dados intactos.
+- Sem CTA morto e sem client ID inventado: a seção “Entrar com
+  Google” só aparece se GET /conta/google/config (salro-auth)
+  responder enabled=true + clientId válido do Google. Desligado,
+  erro ou sem clientId = nada na tela. Em 2026-12-31 a config ainda
+  respondia 404 no Worker, então em produção o botão fica OCULTO até
+  o client ID ser ligado no servidor — sem nova versão do app.
+- Botão oficial Google Identity Services (renderButton, large,
+  pt-BR, “signin_with”), papel #FFFCF5, marinho #091835, vermelho
+  #E60012 só no filete lateral; área de toque de pelo menos 56px
+  (botão oficial large tem 40px, escala visual 1,4x com largura
+  calculada para caber). Texto de ajuda na tela: use o mesmo e-mail
+  da compra; com e-mail diferente, o acesso pago não abre.
+- Callback envia só a credential em POST /conta/google; quem valida
+  é o servidor. Credential/token/senha nunca registrados nem
+  guardados no cliente. A sessão que volta segue o mesmo mecanismo
+  de sempre (sm-conta via onLoggedIn/saveAccount) e os liberados são
+  atualizados (resposta do Google + conferência /conta/eu, que agora
+  também lê o campo liberados). Erros em pt-BR claro, sempre
+  apontando o link no e-mail como caminho que continua funcionando.
+- CSP do index.html liberou só os endereços oficiais do GIS
+  (script/frame/connect/style em accounts.google.com/gsi) e o
+  referrer virou strict-origin-when-cross-origin (recomendado pelo
+  Google; só a origem vai para fora, nunca o caminho).
+- Ajuda no app atualizada na mesma versão (Ajustes > Guardar seu
+  progresso, dica de acesso simples e Termos > Seu acesso).
+  Cache SW public v2-0-7 / raiz v1-17-11; versão 1.17.11 (package,
+  src/data/manual.ts, app.js legado); teste test/entrar-google.test.js.
+  Rollback: reverter o merge da v1.17.11 (volta v1.17.10; o Google
+  some da tela e link/senha seguem como antes).
+- Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone;
+  com a config desligada, confirmar que NADA do Google aparece e o
+  link segue primeiro). Quando o client ID ligar no servidor,
+  conferir o botão grande, entrar com o e-mail da compra e confirmar
+  que o Manual completo libera; com outro e-mail, confirmar que o
+  acesso pago não abre e a mensagem explica.
 
 ## v1.17.10 (2026-12-31) — papel quase branco quente, sem bege
 - Reges apontou: o papel #FFF8EC da v1.17.9 ainda parecia bege.

@@ -7,7 +7,7 @@ import type {
   ViewName,
 } from '@/types';
 
-export const APP_VERSION = '1.17.10';
+export const APP_VERSION = '1.17.11';
 export const FREE_CHECKLIST = 'embarcar';
 
 export interface MomentDef {
@@ -112,7 +112,7 @@ export const TERMS_SECTIONS: { heading?: string; body: string }[] = [
   },
   {
     heading: 'Seu acesso',
-    body: 'O acesso ao conteúdo completo é pessoal e intransferível: ele é liberado pela conta Salro vinculada ao e-mail da compra, feita nas plataformas oficiais (Kiwify ou Hotmart). Não compartilhe o seu acesso. As atualizações de conteúdo do livro estão incluídas: quando o livro for atualizado, a nova versão aparece no app, sem custo extra.',
+    body: 'O acesso ao conteúdo completo é pessoal e intransferível: ele é liberado pela conta Salro vinculada ao e-mail da compra, feita nas plataformas oficiais (Kiwify ou Hotmart). Não compartilhe o seu acesso. Para entrar, o caminho principal é o link enviado ao e-mail da compra; quando o botão “Entrar com Google” estiver disponível, ele é uma opção extra e só libera o conteúdo pago se a conta do Google usar o mesmo e-mail da compra. As atualizações de conteúdo do livro estão incluídas: quando o livro for atualizado, a nova versão aparece no app, sem custo extra.',
   },
   {
     heading: 'Reembolso',

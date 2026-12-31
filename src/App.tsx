@@ -50,6 +50,7 @@ import {
   saveUser,
 } from '@/lib/salro';
 import { chapterReadProgress, setChapterReadStatus } from '@/lib/reader-progress.mjs';
+import { liberadosDaResposta, manualLiberado } from '@/lib/google-login.mjs';
 import type {
   AccountSession,
   BookChapter,
@@ -365,11 +366,8 @@ export default function App() {
         const eu = await contaApi('/conta/eu', 'GET', undefined, (rotated) =>
           setAccount(rotated)
         );
-        const produtos = Array.isArray(eu.produtos) ? eu.produtos : [];
-        const hasManual =
-          Boolean(eu.manual) ||
-          produtos.includes('manual') ||
-          produtos.includes('combo');
+        const liberados = liberadosDaResposta(eu);
+        const hasManual = Boolean(eu.manual) || manualLiberado(liberados);
         if (hasManual) {
           const prevUnlocked = userRef.current.unlocked;
           if (!prevUnlocked) {
@@ -1164,10 +1162,16 @@ export default function App() {
         onOpenChange={setAccountOpen}
         account={account}
         unlocked={user.unlocked}
-        onLoggedIn={(session, msg) => {
+        onLoggedIn={(session, msg, liberados) => {
+          /* Mesma sessão de sempre (sm-conta), venha do link, da senha
+             ou do Google. Se a resposta já trouxer os liberados com o
+             Manual, abre na hora; a conferência completa segue abaixo. */
           saveAccount(session);
           setAccount(session);
           accountRef.current = session;
+          if (manualLiberado(liberados)) {
+            commitUser((u) => ({ ...u, unlocked: true }), { touch: true, sync: false });
+          }
           showToast(msg);
           void pullAccountSync().then(() => hydrateAccountAndContent(true));
         }}

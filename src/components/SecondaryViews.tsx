@@ -326,7 +326,7 @@ export const SettingsView: React.FC<{
                 type="button"
                 onClick={() =>
                   setUnlockHint(
-                    'Acesso simples: digite o e-mail da compra em “Entrar sem senha”. Você recebe um link e um toque abre o Manual completo — sem código e sem senha.'
+                    'Acesso simples: digite o e-mail da compra em “Entrar sem senha”. Você recebe um link e um toque abre o Manual completo — sem código e sem senha. Se aparecer “Entrar com Google”, é opção extra: use o mesmo e-mail da compra, senão o acesso pago não abre.'
                   )
                 }
                 className="text-sm font-semibold text-[#091835] underline underline-offset-4 hover:text-[#E60012] cursor-pointer"
@@ -349,7 +349,7 @@ export const SettingsView: React.FC<{
           <h2 className="text-base font-bold text-[#091835]">Guardar seu progresso</h2>
         </div>
         <p className="text-[0.9375rem] text-[#2D3C57] leading-relaxed">
-          Sem conta, tudo fica salvo só neste celular. Quando você entra com seu e-mail, suas leituras, checklists e favoritos ficam guardados para voltar se você trocar de celular. Se entrar com senha, ela nasce mascarada (bolinhas), com botão Mostrar/Ocultar ao lado do campo — toque só para conferir. Depois de entrar uma vez neste aparelho, o login fica memorizado: abrir pelo ícone não pede senha de novo, até você tocar em sair na sua conta. A senha nunca fica guardada no app. No Início, a pergunta grande “Como faço sem errar?” abre pela Etapa 1 (documentos primeiro) e os atalhos grandes levam em um toque ao diagnóstico, capítulos, busca pelo problema e glossário; momentos e problemas comuns ficam em dobras — toque no título para abrir.
+          Sem conta, tudo fica salvo só neste celular. Quando você entra com seu e-mail, suas leituras, checklists e favoritos ficam guardados para voltar se você trocar de celular. Se entrar com senha, ela nasce mascarada (bolinhas), com botão Mostrar/Ocultar ao lado do campo — toque só para conferir. Depois de entrar uma vez neste aparelho, o login fica memorizado: abrir pelo ícone não pede senha de novo, até você tocar em sair na sua conta. A senha nunca fica guardada no app. Na tela da conta, o caminho principal é o link no e-mail da compra; se o botão “Entrar com Google” aparecer, ele é só uma opção extra — use o mesmo e-mail da compra, porque com um e-mail diferente o acesso pago não abre. No Início, a pergunta grande “Como faço sem errar?” abre pela Etapa 1 (documentos primeiro) e os atalhos grandes levam em um toque ao diagnóstico, capítulos, busca pelo problema e glossário; momentos e problemas comuns ficam em dobras — toque no título para abrir.
         </p>
         <div className="pt-1">
           <Button variant="outline" size="lg" className="min-h-[48px]" onClick={onOpenAccount}>
