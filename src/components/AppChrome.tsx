@@ -173,7 +173,7 @@ export const AppFooter: React.FC<{ versionText: string; onOpenTerms?: () => void
 }) => (
   <footer className="mt-12 rounded-2xl bg-[#091835] border-t-[3px] border-[#C9A227] px-6 py-8 text-center text-white">
     <div className="flex flex-col items-center gap-3">
-      <BrandMark tone="light" size="sm" />
+      <BrandMark tone="light" size="md" />
       <p className="text-[15.5px] font-semibold tracking-tight text-white">
         Valorizando cada momento.
       </p>
