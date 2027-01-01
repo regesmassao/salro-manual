@@ -1,5 +1,5 @@
 'use strict';
-/* Sentry v1.17.14: erro técnico limpo, sem dado pessoal nem valor.
+/* Sentry v1.17.15: erro técnico limpo, sem dado pessoal nem valor.
    DSN público do projeto EU ligado; sem DSN válido fica desligado. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -29,7 +29,7 @@ test('evento: remove identidade, requisição, breadcrumbs, contexto e valores',
     extra: { salario: '¥ 300000' },
     contexts: { device: { name: 'celular da pessoa' } },
     transaction: '/manual?email=pessoa@exemplo.com',
-    tags: { app: 'salro-manual', versao: '1.17.14', email: 'pessoa@exemplo.com' },
+    tags: { app: 'salro-manual', versao: '1.17.15', email: 'pessoa@exemplo.com' },
     exception: {
       values: [{
         value: 'Falhou para pessoa@exemplo.com em https://exemplo.com/?token=abc pagando R$ 197,00 token=segredo',
@@ -49,7 +49,7 @@ test('evento: remove identidade, requisição, breadcrumbs, contexto e valores',
   assert.equal(evento.breadcrumbs, undefined);
   assert.equal(evento.extra, undefined);
   assert.equal(evento.contexts, undefined);
-  assert.deepEqual(evento.tags, { app: 'salro-manual', versao: '1.17.14' });
+  assert.deepEqual(evento.tags, { app: 'salro-manual', versao: '1.17.15' });
   assert.doesNotMatch(texto, /pessoa@exemplo|197|segredo|203\.0\.113|celular da pessoa/);
 });
 
@@ -87,9 +87,9 @@ test('tela de falha simples e privacidade explicada ao cliente', () => {
   assert.match(ler('src/components/SecondaryViews.tsx'), /só o erro técnico e a versão/);
 });
 
-test('versão 1.17.14 e caches novos', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '1.17.14');
-  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.14'/);
-  assert.match(ler('public/sw.js'), /salro-manual-v2-0-10/);
-  assert.match(ler('sw.js'), /salro-manual-v1-17-14/);
+test('versão 1.17.15 e caches novos', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '1.17.15');
+  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.15'/);
+  assert.match(ler('public/sw.js'), /salro-manual-v2-0-11/);
+  assert.match(ler('sw.js'), /salro-manual-v1-17-15/);
 });

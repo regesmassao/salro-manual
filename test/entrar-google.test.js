@@ -109,11 +109,11 @@ test('CSP libera só o GIS oficial; ajuda no app atualizada', () => {
   assert.match(ajuda, /caminho principal é o link no e-mail da compra/);
 });
 
-test('versão 1.17.14 e caches novos; palavra interna fora da tela', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '1.17.14');
-  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.14'/);
-  assert.match(ler('public/sw.js'), /salro-manual-v2-0-10/);
-  assert.match(ler('sw.js'), /salro-manual-v1-17-14/);
+test('versão 1.17.15 e caches novos; palavra interna fora da tela', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '1.17.15');
+  assert.match(ler('src/data/manual.ts'), /APP_VERSION = '1\.17\.15'/);
+  assert.match(ler('public/sw.js'), /salro-manual-v2-0-11/);
+  assert.match(ler('sw.js'), /salro-manual-v1-17-15/);
   for (const f of [
     'src/components/GoogleEntrar.tsx',
     'src/components/DrawersAndModals.tsx',

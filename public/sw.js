@@ -4,11 +4,12 @@
      NUNCA entram no cache — vão sempre à rede.
    - Troca de versão é atômica: um único nome de cache por versão; ao ativar,
      todos os caches antigos são apagados. */
-const CACHE = 'salro-manual-v2-0-10';
+const CACHE = 'salro-manual-v2-0-11';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './aviso-atualizacao.js',
   './content/book.json',
   './content/problemas.json'
 ];
@@ -38,6 +39,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // externo: rede pura, sem cache
+  if (/\/versao\.json$/.test(url.pathname)) return; // aviso de atualização: sempre rede, nunca cache
   event.respondWith(
     fetch(req)
       .then((res) => {
