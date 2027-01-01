@@ -4,7 +4,33 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2027-01-01 (Sentry ligado e conferido pelo Reges; Manual v1.17.14 conferido no iPhone)
+Atualizado: 2027-01-01 (aviso opcional de atualização v1.17.15)
+
+## v1.17.15 (2027-01-01) — aviso opcional de atualização
+- Pedido do Reges: avisar quem usa versão anterior que há atualização,
+  sem forçar, linguagem de leigo/idoso, dados seguros. Igual nos 6 apps.
+- Novo `public/aviso-atualizacao.js` (raiz igual, legado) +
+  `public/versao.json`: ao abrir, ao voltar para a aba e a cada 30 min
+  busca `./versao.json` sem cache; se a versão publicada é maior, banner
+  no topo (papel #FFFCF5, marinho, vermelho #E60012 só detalhe, botões
+  >=52px): "Tem uma versão nova do Salro Manual", dados continuam salvos
+  neste aparelho, "Atualizar agora" (recarrega com ?atualizado=<versao>)
+  ou "Agora não" (volta a avisar só depois de 3 dias para aquela versão;
+  versão ainda mais nova avisa de novo; dispensa em
+  `salro-aviso-atualizacao-manual`). Nunca apaga/migra dado, nunca força;
+  sem internet = silêncio.
+- `index.html` carrega o aviso (defer, caminho relativo p/ subpath);
+  SW guarda o aviso no cache novo e NÃO cacheia `versao.json`.
+  Cache SW public v2-0-11 / raiz v1-17-15; versão 1.17.15 (package,
+  src/data/manual.ts, app.js legado); Ajuda no app ganhou a novidade;
+  teste test/aviso-atualizacao.test.js (+ pins antigos atualizados).
+- Limite honesto: versão antiga sem este código não mostra o banner
+  desta vez (network-first já traz a nova ao abrir com internet); daqui
+  em diante toda versão futura avisa dentro do app.
+- Preço R$ 197/checkout/login/Etapa 1/dados intactos.
+  Rollback: reverter merge v1.17.15 (volta v1.17.14).
+- Falta: conferência do Reges no iPhone; site Atualizações na mesma
+  entrega (outro agente).
 
 ## v1.17.14 (2027-01-01) — Sentry monitorar erros, privacidade primeiro
 - Aprovado pelo Reges: instalar Sentry começando pelo Manual. SDK
