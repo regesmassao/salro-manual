@@ -4,7 +4,7 @@
 > antes de criar/alterar qualquer coisa. Ao terminar uma etapa, atualize
 > este arquivo na mesma PR. Sem segredos, sem e-mails, sem dados do casal.
 
-Atualizado: 2027-01-01 (Sentry ligado no Manual; v1.17.14 abaixo)
+Atualizado: 2027-01-01 (Sentry ligado e conferido pelo Reges; Manual v1.17.14 conferido no iPhone)
 
 ## v1.17.14 (2027-01-01) — Sentry monitorar erros, privacidade primeiro
 - Aprovado pelo Reges: instalar Sentry começando pelo Manual. SDK
@@ -29,9 +29,10 @@ Atualizado: 2027-01-01 (Sentry ligado no Manual; v1.17.14 abaixo)
 - Cache SW public v2-0-10 / raiz v1-17-14; teste
   test/sentry-privacidade.test.js. Rollback: reverter merge v1.17.14
   (volta v1.17.13) ou remover/trocar o DSN padrão e republicar.
-- Falta: Reges conferir o erro de teste no painel Sentry e fechar/
-  reabrir o Manual pelo ícone no iPhone confirmando v1.17.14.
-  Site Atualizações atualizado na mesma entrega da publicação.
+- **Conferido pelo Reges em 2027-01-01**: erro de teste do Sentry
+  conferido e Manual v1.17.14 conferido no iPhone — correto,
+  aprovado. Site Atualizações atualizado na mesma entrega da
+  publicação.
 
 ## Auditoria 2026-12-31 — isotipo no meio do rodapé (padrão de referência)
 - Pedido do Reges: isotipo no meio em todos os rodapés, padrão do Manual.
